@@ -17,7 +17,7 @@
   <link rel="icon" type="image/png" href="favicon.png" sizes="512x512" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="apple-touch-icon" sizes="512x512" href="favicon.png" />
-  <link rel="preload" as="image" href="videos/thumb_madhuram_hero.webp" />
+  <link rel="preload" as="image" href="videos/thumb_cine1.webp" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -36,7 +36,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=7" />
+  <link rel="stylesheet" href="style.css?v=8" />
   <meta name="google-site-verification" content="googlea2464adeb76b1ebe" />
 </head>
 <body>
@@ -122,76 +122,47 @@
   </div>
 
   <main>
-    <!-- 01. INTERACTIVE VIEWFINDER HERO (zero video weight, pointer/touch lens) -->
+    <!-- 01. PURE TYPOGRAPHIC INTERACTIVE HERO (zero media, kinetic wordmark) -->
     <section class="hero" id="hero">
-      <div class="hero-stage" id="heroStage">
-        <img class="hero-ambient" id="heroAmbient" src="videos/thumb_madhuram_hero.webp" alt="" aria-hidden="true" decoding="async" />
-        <img class="hero-aperture" id="heroAperture" src="videos/thumb_madhuram_hero.webp" alt="Featured frame — Madhuram '26" decoding="async" />
-        <canvas class="hero-grid-canvas" id="heroGrid" aria-hidden="true"></canvas>
-        <div class="hero-scrim" aria-hidden="true"></div>
-        <div class="hero-lens-ring" id="heroLensRing" aria-hidden="true">
-          <span class="hlr-cross-h"></span>
-          <span class="hlr-cross-v"></span>
-          <span class="hlr-label" id="heroLensLabel">f/1.4</span>
-        </div>
-      </div>
-
-      <div class="hero-hud" aria-hidden="true">
-        <span class="hud-item" id="heroHudFrame">FRAME 01 / 05</span>
-        <span class="hud-item hud-hint">MOVE TO FOCUS &middot; CLICK TO OPEN</span>
-        <span class="hud-item hud-coords" id="heroHudCoords">X 062 &middot; Y 042</span>
+      <div class="hero-glow" id="heroGlow" aria-hidden="true"></div>
+      <div class="hero-guides" aria-hidden="true">
+        <span></span><span></span><span></span><span></span>
       </div>
 
       <div class="hero-inner">
         <div class="reveal-wrap">
-          <p class="hero-kicker">HIMANSHU RAJ &mdash; DIRECTOR, EDITOR &amp; DEVELOPER</p>
+          <p class="hero-kicker">HIMANSHU RAJ &mdash; INDIA</p>
         </div>
         <div class="hero-tagline">
-          <div class="reveal-wrap"><p class="hero-tag-line">Not a filter. A frame.</p></div>
-          <div class="reveal-wrap"><p class="hero-tag-line">Because every frame is a story.</p></div>
+          <div class="reveal-wrap"><p class="hero-tag-line">Video editor, cinematographer,</p></div>
+          <div class="reveal-wrap"><p class="hero-tag-line">photographer &amp; web developer.</p></div>
         </div>
         <div class="reveal-wrap hero-cta-wrap">
           <a href="#works" class="btn-pill">
             <span>explore works</span>
             <span class="btn-pill-arrow">&#8595;</span>
           </a>
-          <button type="button" class="btn-pill btn-pill-ghost" id="heroOpenBtn">
-            <span id="heroOpenText">watch madhuram</span>
-            <span>&#8599;</span>
-          </button>
+          <a href="#contact" class="btn-link">
+            <span>start a project</span>
+            <span>&#8594;</span>
+          </a>
         </div>
       </div>
 
       <div class="hero-foot">
-        <div class="hero-frames" role="tablist" aria-label="Featured frames">
-          <button type="button" class="hf-btn active" role="tab" aria-selected="true" data-frame="0">
-            <span class="hf-num">01</span><span class="hf-name">Madhuram &rsquo;26</span>
-          </button>
-          <button type="button" class="hf-btn" role="tab" aria-selected="false" data-frame="1">
-            <span class="hf-num">02</span><span class="hf-name">Cine Reel</span>
-          </button>
-          <button type="button" class="hf-btn" role="tab" aria-selected="false" data-frame="2">
-            <span class="hf-num">03</span><span class="hf-name">Reel #2</span>
-          </button>
-          <button type="button" class="hf-btn" role="tab" aria-selected="false" data-frame="3">
-            <span class="hf-num">04</span><span class="hf-name">Frame #1</span>
-          </button>
-          <button type="button" class="hf-btn" role="tab" aria-selected="false" data-frame="4">
-            <span class="hf-num">05</span><span class="hf-name">Aesthetics</span>
-          </button>
-        </div>
-
         <div class="hero-brand-wrap">
-          <h1 class="hero-brand" id="heroBrand">pix3lhaze</h1>
+          <h1 class="hero-brand" id="heroBrand" aria-label="pix3lhaze">
+            <span class="hb-char" aria-hidden="true">p</span><span class="hb-char" aria-hidden="true">i</span><span class="hb-char" aria-hidden="true">x</span><span class="hb-char" aria-hidden="true">3</span><span class="hb-char hb-accent" aria-hidden="true">l</span><span class="hb-char" aria-hidden="true">h</span><span class="hb-char" aria-hidden="true">a</span><span class="hb-char" aria-hidden="true">z</span><span class="hb-char" aria-hidden="true">e</span>
+          </h1>
         </div>
         <div class="hero-bottom">
-          <div class="reveal-wrap"><span class="hero-location">Visual storyteller &middot; India</span></div>
+          <div class="reveal-wrap"><span class="hero-location">Available for select work &middot; 2026</span></div>
           <div class="hero-socials reveal-wrap">
             <a href="https://www.instagram.com/pix3lhaze" target="_blank" rel="noopener">Instagram</a>
             <span class="sep">/</span>
             <a href="https://www.linkedin.com/in/himanshu-raj-pix3l/" target="_blank" rel="noopener">LinkedIn</a>
             <span class="sep">/</span>
-            <a href="#contact">Contact</a>
+            <a href="mailto:hraj79505@gmail.com">Email</a>
           </div>
         </div>
       </div>
@@ -666,6 +637,6 @@
 
   <!-- SCRIPTS (deferred, zero animation library bloat) -->
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js" defer></script>
-  <script src="script.js?v=6" defer></script>
+  <script src="script.js?v=7" defer></script>
 </body>
 </html>
