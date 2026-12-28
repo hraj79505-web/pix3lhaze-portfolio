@@ -36,7 +36,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=4" />
+  <link rel="stylesheet" href="style.css?v=5" />
   <meta name="google-site-verification" content="googlea2464adeb76b1ebe" />
 </head>
 <body>
@@ -162,45 +162,76 @@
       </div>
     </section>
 
-    <!-- 02. EDITORIAL STATEMENT & SHOWREEL STILL -->
-    <section class="intro">
+    <!-- 02. EDITORIAL PRACTICE INDEX (replaces duplicate video box) -->
+    <section class="practice" id="practice">
       <div class="container">
         <div class="space-xl"></div>
-        <h2 class="intro-heading" data-reveal>
-          Most creators produce content.<br />I prefer stories.
-        </h2>
-        <div class="space-lg"></div>
-        <div class="intro-layout">
-          <div class="intro-monitor" data-reveal>
-            <div class="monitor-frame" role="button" tabindex="0"
-              onclick="openLightbox('Cinematography Reel #1', 'Shot & Directed by Himanshu Raj (@pix3lhaze) · 4K 60fps', 'videos/cine1.mp4', 'video')"
-              data-cursor="play reel" aria-label="Play Cinematography Reel #1">
-              <img src="videos/thumb_cine1.webp" alt="Cinematography Reel #1 preview frame" loading="lazy" decoding="async" />
-              <div class="monitor-play" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-              </div>
-              <div class="monitor-hud">
-                <span>REEL &middot; 4K 60FPS</span>
-                <span>PLAY FULL &#8599;</span>
-              </div>
-            </div>
-          </div>
-          <div class="intro-text">
-            <p class="eyebrow" data-reveal>( 01 &mdash; The Perspective )</p>
-            <p class="intro-body" data-reveal>
-              Every shot is intentional. Every cut is deliberate. Every colour is chosen.
-              Through cinematic direction, precision editing, color grading, and modern web craft,
-              I build work that audiences don&rsquo;t just scroll past &mdash; they remember.
+        <div class="practice-top">
+          <p class="eyebrow" data-reveal>( 01 &mdash; Practice )</p>
+          <div class="practice-statement">
+            <h2 class="practice-heading" data-reveal>
+              From raw footage<br />to final screen.
+            </h2>
+            <p class="practice-lead" data-reveal>
+              I shoot, edit, grade, photograph, and build websites directly &mdash; keeping
+              the camera, the cut, and the code under one roof so the finished piece feels
+              like one voice, not a template.
             </p>
-            <div class="intro-disciplines" data-reveal>
-              <span>Video Editing</span>
-              <span>Cinematography</span>
-              <span>Photography</span>
-              <span>Web Development</span>
-            </div>
           </div>
         </div>
-        <div class="space-xl"></div>
+
+        <div class="space-lg"></div>
+
+        <div class="practice-grid">
+          <button class="practice-col" type="button" data-reveal onclick="jumpToFilter('cine')" data-cursor="filter">
+            <div class="pc-head">
+              <span class="pc-num">01</span>
+              <span class="pc-arrow">&#8599;</span>
+            </div>
+            <h3>Direction &amp; Shoot</h3>
+            <p>Event coverage, lighting, camera movement, and brand films shot with clear framing.</p>
+            <span class="pc-link">See cinematography</span>
+          </button>
+
+          <button class="practice-col" type="button" data-reveal onclick="jumpToFilter('video')" data-cursor="filter">
+            <div class="pc-head">
+              <span class="pc-num">02</span>
+              <span class="pc-arrow">&#8599;</span>
+            </div>
+            <h3>Edit &amp; Color</h3>
+            <p>Beat-synced cuts, sound design, and balanced color grading in Premiere &amp; DaVinci Resolve.</p>
+            <span class="pc-link">See video edits</span>
+          </button>
+
+          <button class="practice-col" type="button" data-reveal onclick="jumpToFilter('photo')" data-cursor="filter">
+            <div class="pc-head">
+              <span class="pc-num">03</span>
+              <span class="pc-arrow">&#8599;</span>
+            </div>
+            <h3>Stills &amp; Web</h3>
+            <p>Atmospheric photography and fast, custom-built websites designed without bloat.</p>
+            <span class="pc-link">See photography</span>
+          </button>
+        </div>
+        <div class="space-lg"></div>
+      </div>
+
+      <!-- Subtle hairline discipline ticker (pure CSS, zero JS/media) -->
+      <div class="marquee" aria-hidden="true">
+        <div class="marquee-track">
+          <span>Cinematography</span><span class="m-sep">/</span>
+          <span>Video Editing</span><span class="m-sep">/</span>
+          <span>Color Grading</span><span class="m-sep">/</span>
+          <span>Photography</span><span class="m-sep">/</span>
+          <span>Reels &amp; Shorts</span><span class="m-sep">/</span>
+          <span>Web Development</span><span class="m-sep">/</span>
+          <span>Cinematography</span><span class="m-sep">/</span>
+          <span>Video Editing</span><span class="m-sep">/</span>
+          <span>Color Grading</span><span class="m-sep">/</span>
+          <span>Photography</span><span class="m-sep">/</span>
+          <span>Reels &amp; Shorts</span><span class="m-sep">/</span>
+          <span>Web Development</span><span class="m-sep">/</span>
+        </div>
       </div>
     </section>
 
@@ -631,6 +662,6 @@
 
   <!-- SCRIPTS (deferred, zero animation library bloat) -->
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js" defer></script>
-  <script src="script.js?v=3" defer></script>
+  <script src="script.js?v=4" defer></script>
 </body>
 </html>

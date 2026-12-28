@@ -355,7 +355,14 @@ window.closeLightbox = function() {
   }
 };
 
-/* ── 11. SERVICE CLICK -> PREFILL CONTACT ── */
+/* ── 11. JUMP TO WORKS FILTER / SERVICE -> PREFILL CONTACT ── */
+window.jumpToFilter = function(filter) {
+  const btn   = document.querySelector('.w-filter[data-filter="' + filter + '"]');
+  const works = document.getElementById('works');
+  if (btn) btn.click();
+  if (works) works.scrollIntoView({ behavior: 'smooth' });
+};
+
 window.selectService = function(serviceName) {
   const select  = document.getElementById('contactService');
   const contact = document.getElementById('contact');
