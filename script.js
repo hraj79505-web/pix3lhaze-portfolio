@@ -17,13 +17,11 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   initLoader();
   initTypographicHero();
-  initNavScroll();
   initScrollProgress();
   initScrollReveals();
   initCustomCursor();
   initMenu();
   initWorkFilters();
-  initKeyboardActivators();
   initLightbox();
   initFormValidation();
   initSmoothScroll();
@@ -45,7 +43,7 @@ function initLoader() {
     document.body.classList.add('is-ready');
     if (loader) {
       loader.classList.add('is-done');
-      setTimeout(() => { loader.style.display = 'none'; }, 650);
+      setTimeout(() => { loader.style.display = 'none'; }, 600);
     }
   };
 
@@ -57,14 +55,14 @@ function initLoader() {
 
   sessionStorage.setItem('pix3l_loaded', '1');
   const start = performance.now();
-  const duration = 400;
+  const duration = 380;
 
   function step(now) {
     const p = Math.min(1, (now - start) / duration);
     if (numEl) numEl.textContent = String(Math.round(p * 100)).padStart(3, '0');
     if (bar) bar.style.transform = 'scaleX(' + p + ')';
     if (p < 1) requestAnimationFrame(step);
-    else setTimeout(finish, 60);
+    else setTimeout(finish, 50);
   }
   requestAnimationFrame(step);
 }
@@ -95,8 +93,8 @@ function initTypographicHero() {
       const dist = Math.abs(clientX - center);
       const t = Math.max(0, 1 - dist / spread);
       const ease = t * t * (3 - 2 * t);
-      const lift = -(ease * (window.innerWidth < 640 ? 18 : 34));
-      const scaleY = 1 + ease * 0.14;
+      const lift = -(ease * (window.innerWidth < 640 ? 16 : 32));
+      const scaleY = 1 + ease * 0.13;
       ch.style.transform = 'translateY(' + lift.toFixed(1) + 'px) scaleY(' + scaleY.toFixed(3) + ')';
       ch.classList.remove('is-active');
       if (dist < closestDist) {
@@ -127,16 +125,7 @@ function initTypographicHero() {
     const t = e.touches[0];
     if (t) applyWave(t.clientX);
   }, { passive: true });
-  brand.addEventListener('touchend', () => setTimeout(resetWave, 320), { passive: true });
-}
-
-// nav scroll state
-function initNavScroll() {
-  const nav = document.getElementById('nav');
-  if (!nav) return;
-  const onScroll = () => nav.classList.toggle('is-scrolled', window.scrollY > 40);
-  onScroll();
-  window.addEventListener('scroll', onScroll, { passive: true });
+  brand.addEventListener('touchend', () => setTimeout(resetWave, 300), { passive: true });
 }
 
 // reading progress indicator
@@ -153,7 +142,7 @@ function initScrollProgress() {
   window.addEventListener('resize', update, { passive: true });
 }
 
-// scale hero wordmark to fit width
+// scale hero wordmark to fit container
 function fitHeroBrand() {
   const el = document.getElementById('heroBrand');
   if (!el || !el.parentElement) return;
@@ -162,13 +151,13 @@ function fitHeroBrand() {
   if (target > 0 && el.scrollWidth > 0) {
     const current = parseFloat(getComputedStyle(el).fontSize);
     const scaled = (target / el.scrollWidth) * current * 0.985;
-    el.style.fontSize = Math.min(scaled, 240) + 'px';
+    el.style.fontSize = Math.min(scaled, 224) + 'px';
   }
 }
 
 // scroll reveals
 function initScrollReveals() {
-  const targets = document.querySelectorAll('[data-reveal], #worksWordRow');
+  const targets = document.querySelectorAll('[data-reveal]');
   if (!('IntersectionObserver' in window)) {
     targets.forEach(el => el.classList.add('is-visible'));
     return;
@@ -244,7 +233,7 @@ function initCustomCursor() {
 
   document.addEventListener('mouseleave', hideCursor);
 
-  document.querySelectorAll('a, button, .srv-row, .tool-chip').forEach(el => {
+  document.querySelectorAll('a, button, .tool-item').forEach(el => {
     el.addEventListener('mouseenter', () => ring.classList.add('is-hovering'));
     el.addEventListener('mouseleave', () => ring.classList.remove('is-hovering'));
   });
@@ -274,12 +263,14 @@ function initMenu() {
     prevFocus = document.activeElement;
     overlay.classList.add('is-open');
     overlay.setAttribute('aria-hidden', 'false');
+    trigger.setAttribute('aria-expanded', 'true');
     document.body.style.overflow = 'hidden';
     if (close) close.focus();
   };
   const closeMenu = (restoreFocus = true) => {
     overlay.classList.remove('is-open');
     overlay.setAttribute('aria-hidden', 'true');
+    trigger.setAttribute('aria-expanded', 'false');
     document.body.style.overflow = '';
     if (restoreFocus && prevFocus && typeof prevFocus.focus === 'function') {
       prevFocus.focus();
@@ -298,7 +289,7 @@ function initMenu() {
       setTimeout(() => {
         const target = document.querySelector(href);
         if (target) target.scrollIntoView({ behavior: 'smooth' });
-      }, 280);
+      }, 240);
     });
   });
 
@@ -309,29 +300,33 @@ function initMenu() {
 
 // works filter
 function initWorkFilters() {
-  const btns  = document.querySelectorAll('.w-filter');
-  const items = document.querySelectorAll('.work-item');
+  const btns  = document.querySelectorAll('.filter-btn');
+  const items = document.querySelectorAll('.work-card');
+  const count = document.getElementById('filterCount');
   if (!btns.length) return;
 
   btns.forEach(btn => {
     btn.addEventListener('click', () => {
-      btns.forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
       const filter = btn.dataset.filter;
-      items.forEach(item => {
-        item.classList.toggle('is-hidden', filter !== 'all' && item.dataset.category !== filter);
-      });
-    });
-  });
-}
+      let shown = 0;
 
-// keyboard support for role="button" cards
-function initKeyboardActivators() {
-  document.querySelectorAll('[role="button"][tabindex="0"]').forEach(el => {
-    el.addEventListener('keydown', e => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        el.click();
+      btns.forEach(b => {
+        const isCurrent = b === btn;
+        b.classList.toggle('active', isCurrent);
+        b.setAttribute('aria-pressed', isCurrent ? 'true' : 'false');
+      });
+
+      items.forEach(item => {
+        const visible = filter === 'all' || item.dataset.category === filter;
+        item.classList.toggle('is-hidden', !visible);
+        if (visible) {
+          item.classList.add('is-visible');
+          shown += 1;
+        }
+      });
+
+      if (count) {
+        count.textContent = String(shown).padStart(2, '0') + (shown === 1 ? ' work' : ' works');
       }
     });
   });
@@ -397,7 +392,7 @@ window.closeLightbox = function() {
   lb.setAttribute('aria-hidden', 'true');
   document.body.classList.remove('has-lightbox');
   document.body.style.overflow = '';
-  if (stage) setTimeout(() => { stage.innerHTML = ''; }, 240);
+  if (stage) setTimeout(() => { stage.innerHTML = ''; }, 200);
   if (lightboxPrevFocus && typeof lightboxPrevFocus.focus === 'function') {
     lightboxPrevFocus.focus();
   }
@@ -406,9 +401,11 @@ window.closeLightbox = function() {
 // prefill service from services list
 window.selectService = function(serviceName) {
   const select  = document.getElementById('contactService');
+  const nameInp = document.getElementById('contactName');
   const contact = document.getElementById('contact');
   if (select) select.value = serviceName;
   if (contact) contact.scrollIntoView({ behavior: 'smooth' });
+  setTimeout(() => { if (nameInp) nameInp.focus({ preventScroll: true }); }, 450);
 };
 
 // contact form validation & submit (EmailJS)
@@ -497,8 +494,6 @@ window.handleFormSubmit = async (e) => {
       status.classList.add('is-success');
     }
     setIcon(ICON_CHECK, false);
-    btn.style.background = 'var(--text)';
-    btn.style.color = 'var(--bg)';
     form.reset();
     FORM_RULES.forEach(rule => {
       const input = document.getElementById(rule.id);
@@ -508,8 +503,6 @@ window.handleFormSubmit = async (e) => {
       btn.disabled = false;
       if (txt) txt.textContent = 'Send Message';
       setIcon(ICON_ARROW, false);
-      btn.style.background = '';
-      btn.style.color = '';
     }, 4000);
   } catch (err) {
     console.error('EmailJS error:', err);
