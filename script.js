@@ -18,12 +18,14 @@ document.addEventListener('DOMContentLoaded', () => {
   initLoader();
   initTypographicHero();
   initNavScroll();
+  initScrollProgress();
   initScrollReveals();
   initCustomCursor();
   initMenu();
   initWorkFilters();
   initKeyboardActivators();
   initLightbox();
+  initFormValidation();
   initSmoothScroll();
   fitHeroBrand();
   window.addEventListener('resize', fitHeroBrand, { passive: true });
@@ -135,6 +137,20 @@ function initNavScroll() {
   const onScroll = () => nav.classList.toggle('is-scrolled', window.scrollY > 40);
   onScroll();
   window.addEventListener('scroll', onScroll, { passive: true });
+}
+
+// reading progress indicator
+function initScrollProgress() {
+  const bar = document.getElementById('scrollProgress');
+  if (!bar) return;
+  const update = () => {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+    bar.style.transform = 'scaleX(' + ratio.toFixed(4) + ')';
+  };
+  update();
+  window.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update, { passive: true });
 }
 
 // scale hero wordmark to fit width
@@ -252,26 +268,33 @@ function initMenu() {
   const close   = document.getElementById('menuClose');
   if (!trigger || !overlay) return;
 
+  let prevFocus = null;
+
   const openMenu = () => {
+    prevFocus = document.activeElement;
     overlay.classList.add('is-open');
     overlay.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
+    if (close) close.focus();
   };
-  const closeMenu = () => {
+  const closeMenu = (restoreFocus = true) => {
     overlay.classList.remove('is-open');
     overlay.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
+    if (restoreFocus && prevFocus && typeof prevFocus.focus === 'function') {
+      prevFocus.focus();
+    }
   };
 
   trigger.addEventListener('click', openMenu);
-  if (close) close.addEventListener('click', closeMenu);
+  if (close) close.addEventListener('click', () => closeMenu(true));
 
   document.querySelectorAll('[data-menu-link]').forEach(link => {
     link.addEventListener('click', e => {
       const href = link.getAttribute('href');
       if (!href || !href.startsWith('#')) return;
       e.preventDefault();
-      closeMenu();
+      closeMenu(false);
       setTimeout(() => {
         const target = document.querySelector(href);
         if (target) target.scrollIntoView({ behavior: 'smooth' });
@@ -280,7 +303,7 @@ function initMenu() {
   });
 
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && overlay.classList.contains('is-open')) closeMenu();
+    if (e.key === 'Escape' && overlay.classList.contains('is-open')) closeMenu(true);
   });
 }
 
@@ -315,6 +338,8 @@ function initKeyboardActivators() {
 }
 
 // lightbox
+let lightboxPrevFocus = null;
+
 function initLightbox() {
   const lb    = document.getElementById('lightbox');
   const close = document.getElementById('lightboxClose');
@@ -332,10 +357,12 @@ function initLightbox() {
 window.openLightbox = function(title, desc, src, type) {
   const lb      = document.getElementById('lightbox');
   const stage   = document.getElementById('lightboxStage');
+  const close   = document.getElementById('lightboxClose');
   const titleEl = document.getElementById('lightboxTitle');
   const descEl  = document.getElementById('lightboxDesc');
   if (!lb || !stage) return;
 
+  lightboxPrevFocus = document.activeElement;
   if (titleEl) titleEl.textContent = title || '';
   if (descEl)  descEl.textContent  = desc || '';
   stage.innerHTML = '';
@@ -358,6 +385,7 @@ window.openLightbox = function(title, desc, src, type) {
   lb.setAttribute('aria-hidden', 'false');
   document.body.classList.add('has-lightbox');
   document.body.style.overflow = 'hidden';
+  if (close) close.focus();
 };
 
 window.closeLightbox = function() {
@@ -370,6 +398,9 @@ window.closeLightbox = function() {
   document.body.classList.remove('has-lightbox');
   document.body.style.overflow = '';
   if (stage) setTimeout(() => { stage.innerHTML = ''; }, 240);
+  if (lightboxPrevFocus && typeof lightboxPrevFocus.focus === 'function') {
+    lightboxPrevFocus.focus();
+  }
 };
 
 // prefill service from services list
@@ -380,14 +411,69 @@ window.selectService = function(serviceName) {
   if (contact) contact.scrollIntoView({ behavior: 'smooth' });
 };
 
-// contact form (EmailJS)
+// contact form validation & submit (EmailJS)
+const FORM_RULES = [
+  {
+    id: 'contactName',
+    errId: 'err-name',
+    check: v => (v.trim() ? '' : 'Enter your name.')
+  },
+  {
+    id: 'contactEmail',
+    errId: 'err-email',
+    check: v => {
+      const val = v.trim();
+      if (!val) return 'Enter your email address.';
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val) ? '' : 'Enter a valid email address.';
+    }
+  },
+  {
+    id: 'contactMessage',
+    errId: 'err-message',
+    check: v => (v.trim().length >= 8 ? '' : 'Add a short brief (at least 8 characters).')
+  }
+];
+
+function validateField(rule) {
+  const input = document.getElementById(rule.id);
+  const errEl = document.getElementById(rule.errId);
+  if (!input) return true;
+  const msg = rule.check(input.value);
+  input.setAttribute('aria-invalid', msg ? 'true' : 'false');
+  if (errEl) errEl.textContent = msg;
+  return !msg;
+}
+
+function initFormValidation() {
+  FORM_RULES.forEach(rule => {
+    const input = document.getElementById(rule.id);
+    if (!input) return;
+    input.addEventListener('blur', () => validateField(rule));
+    input.addEventListener('input', () => {
+      if (input.getAttribute('aria-invalid') === 'true') validateField(rule);
+    });
+  });
+}
+
 window.handleFormSubmit = async (e) => {
   e.preventDefault();
-  const btn  = document.getElementById('submitBtn');
-  const txt  = document.getElementById('submitText');
-  const ico  = document.getElementById('submitIcon');
-  const form = document.getElementById('contactForm');
+  const btn    = document.getElementById('submitBtn');
+  const txt    = document.getElementById('submitText');
+  const ico    = document.getElementById('submitIcon');
+  const status = document.getElementById('formStatus');
+  const form   = document.getElementById('contactForm');
   if (!btn || !form) return;
+
+  let firstInvalid = null;
+  FORM_RULES.forEach(rule => {
+    if (!validateField(rule) && !firstInvalid) {
+      firstInvalid = document.getElementById(rule.id);
+    }
+  });
+  if (firstInvalid) {
+    firstInvalid.focus();
+    return;
+  }
 
   const setIcon = (paths, spin) => {
     if (!ico) return;
@@ -395,6 +481,10 @@ window.handleFormSubmit = async (e) => {
     ico.classList.toggle('is-spinning', !!spin);
   };
 
+  if (status) {
+    status.textContent = '';
+    status.className = 'form-status';
+  }
   btn.disabled = true;
   if (txt) txt.textContent = 'Sending...';
   setIcon(ICON_SPINNER, true);
@@ -402,10 +492,18 @@ window.handleFormSubmit = async (e) => {
   try {
     await emailjs.sendForm(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, form, EMAILJS_PUBLIC_KEY);
     if (txt) txt.textContent = 'Message Sent';
+    if (status) {
+      status.textContent = 'Thanks — your message is in. Expect a reply within 24 hours.';
+      status.classList.add('is-success');
+    }
     setIcon(ICON_CHECK, false);
     btn.style.background = 'var(--text)';
     btn.style.color = 'var(--bg)';
     form.reset();
+    FORM_RULES.forEach(rule => {
+      const input = document.getElementById(rule.id);
+      if (input) input.removeAttribute('aria-invalid');
+    });
     setTimeout(() => {
       btn.disabled = false;
       if (txt) txt.textContent = 'Send Message';
@@ -415,13 +513,17 @@ window.handleFormSubmit = async (e) => {
     }, 4000);
   } catch (err) {
     console.error('EmailJS error:', err);
-    if (txt) txt.textContent = 'Failed — try again';
+    if (txt) txt.textContent = 'Try Again';
+    if (status) {
+      status.innerHTML = 'Could not send right now. Please try again or email <a href="mailto:hraj79505@gmail.com">hraj79505@gmail.com</a> directly.';
+      status.classList.add('is-error');
+    }
     setIcon(ICON_ALERT, false);
     setTimeout(() => {
       btn.disabled = false;
       if (txt) txt.textContent = 'Send Message';
       setIcon(ICON_ARROW, false);
-    }, 4000);
+    }, 3500);
   }
 };
 

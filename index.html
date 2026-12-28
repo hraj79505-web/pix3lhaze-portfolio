@@ -40,6 +40,8 @@
 </head>
 <body>
 
+  <a class="skip-link" href="#main">Skip to content</a>
+
   <div class="loader" id="loader" aria-hidden="true">
     <div class="loader-top">
       <span class="loader-meta">PORTFOLIO / 2026</span>
@@ -64,6 +66,7 @@
       <span class="menu-label">menu</span>
       <div class="menu-dots" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
     </button>
+    <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
   </header>
 
   <div class="menu-overlay" id="menuOverlay" aria-hidden="true">
@@ -113,7 +116,7 @@
     </div>
   </div>
 
-  <main>
+  <main id="main">
     <!-- Hero -->
     <section class="hero" id="hero">
       <div class="hero-glow" id="heroGlow" aria-hidden="true"></div>
@@ -534,15 +537,17 @@
             </div>
           </div>
 
-          <form class="contact-form" id="contactForm" onsubmit="handleFormSubmit(event)">
+          <form class="contact-form" id="contactForm" onsubmit="handleFormSubmit(event)" novalidate>
             <div class="form-row-2">
               <div class="form-field">
                 <label for="contactName">Name</label>
-                <input type="text" id="contactName" name="from_name" placeholder="Your name" required />
+                <input type="text" id="contactName" name="from_name" placeholder="Your name" required aria-describedby="err-name" />
+                <p class="field-error" id="err-name" role="alert"></p>
               </div>
               <div class="form-field">
                 <label for="contactEmail">Email</label>
-                <input type="email" id="contactEmail" name="from_email" placeholder="you@example.com" required />
+                <input type="email" id="contactEmail" name="from_email" placeholder="you@example.com" required aria-describedby="err-email" />
+                <p class="field-error" id="err-email" role="alert"></p>
               </div>
             </div>
             <div class="form-row-2">
@@ -572,14 +577,18 @@
             </div>
             <div class="form-field">
               <label for="contactMessage">Project Brief</label>
-              <textarea id="contactMessage" name="message" rows="4" placeholder="Tell me about your project, timeline, and vision..." required></textarea>
+              <textarea id="contactMessage" name="message" rows="4" placeholder="Tell me about your project, timeline, and vision..." required aria-describedby="err-message"></textarea>
+              <p class="field-error" id="err-message" role="alert"></p>
             </div>
-            <button type="submit" id="submitBtn" class="btn-submit">
-              <span id="submitText">Send Message</span>
-              <svg id="submitIcon" class="btn-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
-              </svg>
-            </button>
+            <div class="form-actions">
+              <button type="submit" id="submitBtn" class="btn-submit">
+                <span id="submitText">Send Message</span>
+                <svg id="submitIcon" class="btn-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+                </svg>
+              </button>
+              <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
+            </div>
           </form>
         </div>
 
