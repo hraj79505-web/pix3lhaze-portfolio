@@ -1,7 +1,4 @@
-/* ================================================
-   pix3lhaze — Lightweight Editorial Portfolio
-   Inspired by noth.in · Mobile-perfected
-   ================================================ */
+/* pix3lhaze.in */
 
 :root {
   --bg:        #070707;
@@ -18,7 +15,7 @@
   --ease:      cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* ── Reset ── */
+/* reset */
 *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 html {
   font-size: clamp(14px, 1vw, 16px);
@@ -49,7 +46,7 @@ input, select, textarea { font-family: var(--mono); }
   body, button { cursor: auto !important; }
 }
 
-/* ── Layout Helpers ── */
+/* layout */
 .container {
   width: 100%;
   max-width: 1440px;
@@ -69,7 +66,7 @@ input, select, textarea { font-family: var(--mono); }
   color: var(--muted);
 }
 
-/* ── Preloader ── */
+/* loader */
 .loader {
   position: fixed;
   inset: 0;
@@ -132,7 +129,7 @@ input, select, textarea { font-family: var(--mono); }
   transform-origin: left;
 }
 
-/* ── Custom Cursor (desktop non-touch only) ── */
+/* cursor */
 .cursor-dot, .cursor-ring {
   position: fixed;
   top: 0; left: 0;
@@ -192,7 +189,7 @@ body.has-lightbox .cursor-ring { opacity: 0 !important; }
   .cursor-dot, .cursor-ring { display: none !important; }
 }
 
-/* ── Navigation (solid on scroll, zero text bleed) ── */
+/* nav */
 .nav {
   position: fixed;
   top: 0; left: 0; right: 0;
@@ -247,7 +244,7 @@ body.has-lightbox .cursor-ring { opacity: 0 !important; }
 .menu-dots.is-close span:nth-child(1) { transform: translate(2px, 2px); }
 .menu-dots.is-close span:nth-child(4) { transform: translate(-2px, -2px); }
 
-/* ── Fullscreen Menu Overlay ── */
+/* menu */
 .menu-overlay {
   position: fixed;
   inset: 0;
@@ -320,7 +317,7 @@ body.has-lightbox .cursor-ring { opacity: 0 !important; }
 .menu-socials { display: flex; gap: 14px 22px; flex-wrap: wrap; }
 .menu-socials a:hover { color: var(--text); }
 
-/* ── Hero (Pure Obsidian Typographic Instrument) ── */
+/* hero */
 .hero {
   position: relative;
   width: 100%;
@@ -520,7 +517,7 @@ body.is-ready .hero-brand { opacity: 1; transform: translateY(0); }
 .hero-socials a:hover { color: var(--text); }
 .hero-socials .sep { color: var(--dim); }
 
-/* ── Intro & Showreel Still ── */
+/* intro */
 .intro { background: var(--bg); }
 .intro-heading {
   font-family: var(--sans);
@@ -610,7 +607,7 @@ body.is-ready .hero-brand { opacity: 1; transform: translateY(0); }
   border-radius: 999px;
 }
 
-/* ── Works ── */
+/* works */
 .works { background: var(--bg); }
 .works-word-row { padding-top: clamp(12px, 3vw, 44px); }
 .works-letters {
@@ -745,7 +742,7 @@ body.is-ready .hero-brand { opacity: 1; transform: translateY(0); }
 .wf-count { justify-self: center; }
 .works-footer-row a:hover { color: var(--text); }
 
-/* ── Studio / About ── */
+/* studio */
 .studio { background: var(--bg-elev); }
 .studio-grid {
   display: grid;
@@ -839,7 +836,7 @@ body.is-ready .hero-brand { opacity: 1; transform: translateY(0); }
 }
 .tool-chip:hover span { color: var(--text); }
 
-/* ── Client Screening ── */
+/* client */
 .client-section { background: var(--bg); }
 .client-grid {
   display: grid;
@@ -872,7 +869,7 @@ body.is-ready .hero-brand { opacity: 1; transform: translateY(0); }
 .client-name { font-size: 14px; font-weight: 500; color: var(--accent); }
 .client-role { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
 
-/* ── Services Index ── */
+/* services */
 .services-section { background: var(--bg-elev); }
 .services-header {
   display: flex;
@@ -921,7 +918,7 @@ body.is-ready .hero-brand { opacity: 1; transform: translateY(0); }
 }
 .srv-row:hover .srv-action { color: var(--text); }
 
-/* ── Contact ── */
+/* contact */
 .contact-section { background: var(--bg); }
 .contact-heading {
   font-family: var(--sans);
@@ -963,7 +960,7 @@ body.is-ready .hero-brand { opacity: 1; transform: translateY(0); }
   border-radius: 0;
   padding: 12px 0;
   color: var(--text);
-  font-size: 16px; /* Prevents iOS Safari auto-zoom on focus */
+  font-size: 16px; /* keeps iOS from zooming on focus */
   outline: none;
   appearance: none;
   -webkit-appearance: none;
@@ -1013,7 +1010,7 @@ body.is-ready .hero-brand { opacity: 1; transform: translateY(0); }
 .btn-icon.is-spinning { animation: spin 0.8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-/* ── Footer ── */
+/* footer */
 .footer { background: var(--bg); border-top: 1px solid var(--border); }
 .footer-inner {
   padding: 26px 0;
@@ -1037,7 +1034,7 @@ body.is-ready .hero-brand { opacity: 1; transform: translateY(0); }
 .footer-links a:hover { color: var(--text); }
 .footer-copy { font-size: 11px; color: var(--dim); letter-spacing: 0.06em; }
 
-/* ── Lightbox ── */
+/* lightbox */
 .lightbox {
   position: fixed;
   inset: 0;
@@ -1096,7 +1093,7 @@ body.is-ready .hero-brand { opacity: 1; transform: translateY(0); }
   object-fit: contain;
 }
 
-/* ── Scroll Reveals (fast so mobile never sees blank voids) ── */
+/* reveal */
 [data-reveal] {
   opacity: 0;
   transform: translateY(18px);
@@ -1104,7 +1101,7 @@ body.is-ready .hero-brand { opacity: 1; transform: translateY(0); }
 }
 [data-reveal].is-visible { opacity: 1; transform: translateY(0); }
 
-/* ── Tablet ── */
+/* tablet */
 @media (max-width: 980px) {
   .intro-layout,
   .studio-grid,
@@ -1114,7 +1111,7 @@ body.is-ready .hero-brand { opacity: 1; transform: translateY(0); }
   .toolkit-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
-/* ── Phone (320px–720px) ── */
+/* mobile */
 @media (max-width: 720px) {
   .nav { background: #070707; border-bottom-color: var(--border); }
 
@@ -1205,7 +1202,7 @@ body.is-ready .hero-brand { opacity: 1; transform: translateY(0); }
   .menu-nav-tag { display: none; }
 }
 
-/* ── Reduced Motion ── */
+/* reduced motion */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
   [data-reveal], .wl-inner, .hero-kicker, .hero-tag-line, .hero-cta-wrap .btn-pill,

@@ -17,7 +17,6 @@
   <link rel="icon" type="image/png" href="favicon.png" sizes="512x512" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="apple-touch-icon" sizes="512x512" href="favicon.png" />
-  <link rel="preload" as="image" href="videos/thumb_cine1.webp" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -36,12 +35,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=8" />
+  <link rel="stylesheet" href="style.css" />
   <meta name="google-site-verification" content="googlea2464adeb76b1ebe" />
 </head>
 <body>
 
-  <!-- PRELOADER -->
   <div class="loader" id="loader" aria-hidden="true">
     <div class="loader-top">
       <span class="loader-meta">PORTFOLIO / 2026</span>
@@ -57,11 +55,9 @@
     </div>
   </div>
 
-  <!-- CUSTOM CURSOR (desktop fine pointer only) -->
   <div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
   <div class="cursor-ring" id="cursorRing" aria-hidden="true"><span class="cursor-text" id="cursorText"></span></div>
 
-  <!-- FIXED NAVIGATION -->
   <header class="nav" id="nav">
     <a href="#hero" class="nav-logo">pix3l<span>haze</span></a>
     <button class="menu-trigger" id="menuTrigger" type="button" aria-label="Open menu">
@@ -70,7 +66,6 @@
     </button>
   </header>
 
-  <!-- FULLSCREEN MENU OVERLAY -->
   <div class="menu-overlay" id="menuOverlay" aria-hidden="true">
     <div class="menu-overlay-top">
       <a href="#hero" class="nav-logo" data-menu-link>pix3l<span>haze</span></a>
@@ -119,7 +114,7 @@
   </div>
 
   <main>
-    <!-- 01. PURE TYPOGRAPHIC INTERACTIVE HERO (zero media, kinetic wordmark) -->
+    <!-- Hero -->
     <section class="hero" id="hero">
       <div class="hero-glow" id="heroGlow" aria-hidden="true"></div>
       <div class="hero-guides" aria-hidden="true">
@@ -164,7 +159,7 @@
       </div>
     </section>
 
-    <!-- 02. EDITORIAL STATEMENT & SHOWREEL STILL -->
+    <!-- Perspective -->
     <section class="intro">
       <div class="container">
         <div class="space-xl"></div>
@@ -206,7 +201,7 @@
       </div>
     </section>
 
-    <!-- 03. WORKS (lightweight static WebP previews; videos load only in lightbox) -->
+    <!-- Works -->
     <section id="works" class="works">
       <div class="container">
         <div class="works-word-row" id="worksWordRow">
@@ -233,7 +228,6 @@
 
         <div class="works-list" id="worksList">
 
-          <!-- WORK 01 -->
           <article class="work-item" data-category="cine" data-cursor="watch" role="button" tabindex="0"
             onclick="openLightbox('Cinematography Reel #1', 'Shot & Directed by Himanshu Raj (@pix3lhaze) · 4K 60fps', 'videos/cine1.mp4', 'video')">
             <div class="work-row-top">
@@ -254,7 +248,6 @@
             </div>
           </article>
 
-          <!-- WORK 02 -->
           <article class="work-item" data-category="video" data-cursor="watch" role="button" tabindex="0"
             onclick="openLightbox('Madhuram \'26 — Cultural Event Edit', 'High-energy stage performance & beat-synced video edit', 'videos/video1.mp4', 'video')">
             <div class="work-row-top">
@@ -275,7 +268,6 @@
             </div>
           </article>
 
-          <!-- WORK 03 -->
           <article class="work-item" data-category="photo" data-cursor="view" role="button" tabindex="0"
             onclick="openLightbox('Photography #1 — Portrait & Fine Art', 'Fine Art & Portrait Photography by Himanshu Raj', 'images/photo1_web.webp', 'image')">
             <div class="work-row-top">
@@ -296,7 +288,6 @@
             </div>
           </article>
 
-          <!-- WORK 04 -->
           <article class="work-item" data-category="video" data-cursor="watch" role="button" tabindex="0"
             onclick="openLightbox('Video Edit #2 — Commercial Reel', 'Color graded & beat-synced edit · 4K 60fps', 'videos/video2_web.mp4', 'video')">
             <div class="work-row-top">
@@ -317,7 +308,6 @@
             </div>
           </article>
 
-          <!-- WORK 05 -->
           <article class="work-item" data-category="photo" data-cursor="view" role="button" tabindex="0"
             aria-label="Open Landscape and Aesthetics photo"
             onclick="openLightbox('Photography #2 — Visual Aesthetics', 'Landscape & Visual Aesthetics by Himanshu Raj', 'images/photo2_web.webp', 'image')">
@@ -351,7 +341,7 @@
       </div>
     </section>
 
-    <!-- 04. STUDIO / ABOUT -->
+    <!-- Studio -->
     <section id="studio" class="studio">
       <div class="container">
         <div class="space-xl"></div>
@@ -386,7 +376,6 @@
         <h2 class="studio-headline" data-reveal>Forms follow<br />vision.</h2>
         <div class="space-lg"></div>
 
-        <!-- SOFTWARE TOOLKIT -->
         <div class="toolkit-block" data-reveal>
           <p class="eyebrow">Tools &amp; Stack</p>
           <div class="toolkit-grid">
@@ -407,7 +396,7 @@
       </div>
     </section>
 
-    <!-- 05. CLIENT SCREENING (preload="none" — 0 bytes until played) -->
+    <!-- Client -->
     <section id="client" class="client-section">
       <div class="container">
         <div class="space-xl"></div>
@@ -440,7 +429,7 @@
       </div>
     </section>
 
-    <!-- 06. SERVICES INDEX -->
+    <!-- Services -->
     <section id="services" class="services-section">
       <div class="container">
         <div class="space-xl"></div>
@@ -516,7 +505,7 @@
       </div>
     </section>
 
-    <!-- 07. CONTACT -->
+    <!-- Contact -->
     <section id="contact" class="contact-section">
       <div class="container">
         <div class="space-xl"></div>
@@ -599,7 +588,6 @@
     </section>
   </main>
 
-  <!-- FOOTER -->
   <footer id="footer" class="footer">
     <div class="container">
       <div class="footer-inner">
@@ -616,7 +604,6 @@
     </div>
   </footer>
 
-  <!-- LIGHTBOX (Video & Photo loaded on demand) -->
   <div class="lightbox" id="lightbox" aria-hidden="true">
     <div class="lightbox-top">
       <div class="lightbox-meta">
@@ -631,8 +618,7 @@
     <div class="lightbox-stage" id="lightboxStage"></div>
   </div>
 
-  <!-- SCRIPTS (deferred, zero animation library bloat) -->
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js" defer></script>
-  <script src="script.js?v=7" defer></script>
+  <script src="script.js" defer></script>
 </body>
 </html>

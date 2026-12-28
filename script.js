@@ -1,7 +1,4 @@
-/* ================================================
-   pix3lhaze — script.js (Zero-bloat vanilla JS)
-   Kinetic typographic hero + idle-free interactions
-   ================================================ */
+/* pix3lhaze.in */
 
 'use strict';
 
@@ -35,7 +32,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 });
 
-/* ── 1. SNAPPY PRELOADER (~400ms, once per session) ── */
+// loader
 function initLoader() {
   const loader = document.getElementById('loader');
   const numEl  = document.getElementById('loaderNum');
@@ -50,13 +47,13 @@ function initLoader() {
     }
   };
 
-  if (!loader || reduced || sessionStorage.getItem('pix3l:loader-v5') === '1') {
+  if (!loader || reduced || sessionStorage.getItem('pix3l_loaded') === '1') {
     if (loader) loader.style.display = 'none';
     document.body.classList.add('is-ready');
     return;
   }
 
-  sessionStorage.setItem('pix3l:loader-v5', '1');
+  sessionStorage.setItem('pix3l_loaded', '1');
   const start = performance.now();
   const duration = 400;
 
@@ -70,7 +67,7 @@ function initLoader() {
   requestAnimationFrame(step);
 }
 
-/* ── 2. INTERACTIVE TYPOGRAPHIC HERO (zero media, magnetic letter wave) ── */
+// hero wordmark interaction
 function initTypographicHero() {
   const hero  = document.getElementById('hero');
   const brand = document.getElementById('heroBrand');
@@ -79,14 +76,12 @@ function initTypographicHero() {
 
   const chars = Array.from(brand.querySelectorAll('.hb-char'));
 
-  // Subtle ambient glow follows pointer across obsidian surface
   hero.addEventListener('mousemove', e => {
     const r = hero.getBoundingClientRect();
     hero.style.setProperty('--gx', (e.clientX - r.left).toFixed(0) + 'px');
     hero.style.setProperty('--gy', (e.clientY - r.top).toFixed(0) + 'px');
   }, { passive: true });
 
-  // Magnetic wave lift across letters of "pix3lhaze" (mouse + touch sweep)
   const applyWave = (clientX) => {
     const spread = window.innerWidth < 640 ? 90 : 170;
     let closest = null;
@@ -133,7 +128,7 @@ function initTypographicHero() {
   brand.addEventListener('touchend', () => setTimeout(resetWave, 320), { passive: true });
 }
 
-/* ── 3. NAV SOLID ON SCROLL ── */
+// nav scroll state
 function initNavScroll() {
   const nav = document.getElementById('nav');
   if (!nav) return;
@@ -142,7 +137,7 @@ function initNavScroll() {
   window.addEventListener('scroll', onScroll, { passive: true });
 }
 
-/* ── 4. FIT HERO BRAND TO VIEWPORT ── */
+// scale hero wordmark to fit width
 function fitHeroBrand() {
   const el = document.getElementById('heroBrand');
   if (!el || !el.parentElement) return;
@@ -155,7 +150,7 @@ function fitHeroBrand() {
   }
 }
 
-/* ── 5. NATIVE SCROLL REVEALS ── */
+// scroll reveals
 function initScrollReveals() {
   const targets = document.querySelectorAll('[data-reveal], #worksWordRow');
   if (!('IntersectionObserver' in window)) {
@@ -180,7 +175,7 @@ function initScrollReveals() {
   });
 }
 
-/* ── 6. CUSTOM CURSOR (desktop non-touch only) ── */
+// desktop cursor
 function initCustomCursor() {
   if (window.innerWidth <= 900 ||
       'ontouchstart' in window ||
@@ -250,7 +245,7 @@ function initCustomCursor() {
   });
 }
 
-/* ── 7. FULLSCREEN MENU ── */
+// menu overlay
 function initMenu() {
   const trigger = document.getElementById('menuTrigger');
   const overlay = document.getElementById('menuOverlay');
@@ -289,7 +284,7 @@ function initMenu() {
   });
 }
 
-/* ── 8. WORKS FILTER ── */
+// works filter
 function initWorkFilters() {
   const btns  = document.querySelectorAll('.w-filter');
   const items = document.querySelectorAll('.work-item');
@@ -307,7 +302,7 @@ function initWorkFilters() {
   });
 }
 
-/* ── 9. KEYBOARD SUPPORT FOR INTERACTIVE CARDS ── */
+// keyboard support for role="button" cards
 function initKeyboardActivators() {
   document.querySelectorAll('[role="button"][tabindex="0"]').forEach(el => {
     el.addEventListener('keydown', e => {
@@ -319,7 +314,7 @@ function initKeyboardActivators() {
   });
 }
 
-/* ── 10. LIGHTBOX (loads full video/image on demand) ── */
+// lightbox
 function initLightbox() {
   const lb    = document.getElementById('lightbox');
   const close = document.getElementById('lightboxClose');
@@ -377,7 +372,7 @@ window.closeLightbox = function() {
   if (stage) setTimeout(() => { stage.innerHTML = ''; }, 240);
 };
 
-/* ── 11. SERVICE CLICK -> PREFILL CONTACT ── */
+// prefill service from services list
 window.selectService = function(serviceName) {
   const select  = document.getElementById('contactService');
   const contact = document.getElementById('contact');
@@ -385,7 +380,7 @@ window.selectService = function(serviceName) {
   if (contact) contact.scrollIntoView({ behavior: 'smooth' });
 };
 
-/* ── 12. CONTACT FORM (EmailJS) ── */
+// contact form (EmailJS)
 window.handleFormSubmit = async (e) => {
   e.preventDefault();
   const btn  = document.getElementById('submitBtn');
@@ -430,7 +425,7 @@ window.handleFormSubmit = async (e) => {
   }
 };
 
-/* ── 13. SMOOTH ANCHOR SCROLL ── */
+// smooth anchor scroll
 function initSmoothScroll() {
   document.querySelectorAll('a[href^="#"]:not([data-menu-link])').forEach(a => {
     a.addEventListener('click', e => {
