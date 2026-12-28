@@ -36,7 +36,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=4" />
+  <link rel="stylesheet" href="style.css?v=6" />
   <meta name="google-site-verification" content="googlea2464adeb76b1ebe" />
 </head>
 <body>
@@ -122,12 +122,25 @@
   </div>
 
   <main>
-    <!-- 01. HERO (single lightweight preview loop, paused off-screen) -->
+    <!-- 01. INTERACTIVE VIEWFINDER HERO (zero video weight, pointer/touch lens) -->
     <section class="hero" id="hero">
-      <video id="heroVideo" class="hero-video" autoplay muted loop playsinline preload="metadata" poster="videos/thumb_madhuram_hero.webp">
-        <source src="videos/hero_madhuram.mp4" type="video/mp4" />
-      </video>
-      <div class="hero-scrim" aria-hidden="true"></div>
+      <div class="hero-stage" id="heroStage">
+        <img class="hero-ambient" id="heroAmbient" src="videos/thumb_madhuram_hero.webp" alt="" aria-hidden="true" decoding="async" />
+        <img class="hero-aperture" id="heroAperture" src="videos/thumb_madhuram_hero.webp" alt="Featured frame — Madhuram '26" decoding="async" />
+        <canvas class="hero-grid-canvas" id="heroGrid" aria-hidden="true"></canvas>
+        <div class="hero-scrim" aria-hidden="true"></div>
+        <div class="hero-lens-ring" id="heroLensRing" aria-hidden="true">
+          <span class="hlr-cross-h"></span>
+          <span class="hlr-cross-v"></span>
+          <span class="hlr-label" id="heroLensLabel">f/1.4</span>
+        </div>
+      </div>
+
+      <div class="hero-hud" aria-hidden="true">
+        <span class="hud-item" id="heroHudFrame">FRAME 01 / 05</span>
+        <span class="hud-item hud-hint">MOVE TO FOCUS &middot; CLICK TO OPEN</span>
+        <span class="hud-item hud-coords" id="heroHudCoords">X 062 &middot; Y 042</span>
+      </div>
 
       <div class="hero-inner">
         <div class="reveal-wrap">
@@ -142,10 +155,32 @@
             <span>explore works</span>
             <span class="btn-pill-arrow">&#8595;</span>
           </a>
+          <button type="button" class="btn-pill btn-pill-ghost" id="heroOpenBtn">
+            <span id="heroOpenText">watch madhuram &rsquo;26</span>
+            <span>&#8599;</span>
+          </button>
         </div>
       </div>
 
       <div class="hero-foot">
+        <div class="hero-frames" role="tablist" aria-label="Featured frames">
+          <button type="button" class="hf-btn active" role="tab" aria-selected="true" data-frame="0">
+            <span class="hf-num">01</span><span class="hf-name">Madhuram &rsquo;26</span>
+          </button>
+          <button type="button" class="hf-btn" role="tab" aria-selected="false" data-frame="1">
+            <span class="hf-num">02</span><span class="hf-name">Cine Reel</span>
+          </button>
+          <button type="button" class="hf-btn" role="tab" aria-selected="false" data-frame="2">
+            <span class="hf-num">03</span><span class="hf-name">Reel #2</span>
+          </button>
+          <button type="button" class="hf-btn" role="tab" aria-selected="false" data-frame="3">
+            <span class="hf-num">04</span><span class="hf-name">Frame #1</span>
+          </button>
+          <button type="button" class="hf-btn" role="tab" aria-selected="false" data-frame="4">
+            <span class="hf-num">05</span><span class="hf-name">Aesthetics</span>
+          </button>
+        </div>
+
         <div class="hero-brand-wrap">
           <h1 class="hero-brand" id="heroBrand">pix3lhaze</h1>
         </div>
@@ -631,6 +666,6 @@
 
   <!-- SCRIPTS (deferred, zero animation library bloat) -->
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js" defer></script>
-  <script src="script.js?v=3" defer></script>
+  <script src="script.js?v=5" defer></script>
 </body>
 </html>

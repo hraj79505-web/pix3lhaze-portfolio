@@ -1,6 +1,6 @@
 /* ================================================
    pix3lhaze — script.js (Zero-bloat vanilla JS)
-   No GSAP, no Font Awesome, idle-free cursor
+   Interactive Optical Viewfinder Hero + idle-free rAF
    ================================================ */
 
 'use strict';
@@ -14,12 +14,65 @@ const EMAILJS_SERVICE_ID  = 'service_sxvrwj6';
 const EMAILJS_TEMPLATE_ID = 'template_jqujmll';
 const EMAILJS_PUBLIC_KEY  = '5ipBI6nAKDHFqSDGo';
 
+const HERO_FRAMES = [
+  {
+    num: '01',
+    label: "watch madhuram '26",
+    aperture: 'f/1.4 · 60fps',
+    title: "Madhuram '26 — Cultural Event Edit",
+    desc: 'High-energy stage performance & beat-synced video edit',
+    poster: 'videos/thumb_madhuram_hero.webp',
+    src: 'videos/video1.mp4',
+    type: 'video'
+  },
+  {
+    num: '02',
+    label: 'watch cine reel',
+    aperture: 'f/1.8 · 4K',
+    title: 'Cinematography Reel #1',
+    desc: 'Shot & Directed by Himanshu Raj (@pix3lhaze) · 4K 60fps',
+    poster: 'videos/thumb_cine1.webp',
+    src: 'videos/cine1.mp4',
+    type: 'video'
+  },
+  {
+    num: '03',
+    label: 'watch reel #2',
+    aperture: 'f/2.0 · 60fps',
+    title: 'Video Edit #2 — Commercial Reel',
+    desc: 'Color graded & beat-synced edit · 4K 60fps',
+    poster: 'videos/thumb2.webp',
+    src: 'videos/video2_web.mp4',
+    type: 'video'
+  },
+  {
+    num: '04',
+    label: 'view frame #1',
+    aperture: 'f/2.8 · raw',
+    title: 'Photography #1 — Portrait & Fine Art',
+    desc: 'Fine Art & Portrait Photography by Himanshu Raj',
+    poster: 'images/photo1_web.webp',
+    src: 'images/photo1_web.webp',
+    type: 'image'
+  },
+  {
+    num: '05',
+    label: 'view aesthetics',
+    aperture: 'f/4.0 · raw',
+    title: 'Photography #2 — Visual Aesthetics',
+    desc: 'Landscape & Visual Aesthetics by Himanshu Raj',
+    poster: 'images/photo2_web.webp',
+    src: 'images/photo2_web.webp',
+    type: 'image'
+  }
+];
+
 document.addEventListener('DOMContentLoaded', () => {
   if (typeof emailjs !== 'undefined') {
     emailjs.init(EMAILJS_PUBLIC_KEY);
   }
   initLoader();
-  initHeroVideoGuard();
+  initInteractiveHero();
   initNavScroll();
   initScrollReveals();
   initCustomCursor();
@@ -46,60 +99,233 @@ function initLoader() {
     document.body.classList.add('is-ready');
     if (loader) {
       loader.classList.add('is-done');
-      setTimeout(() => { loader.style.display = 'none'; }, 700);
+      setTimeout(() => { loader.style.display = 'none'; }, 650);
     }
   };
 
-  if (!loader || reduced || sessionStorage.getItem('pix3l:loader-v3') === '1') {
+  if (!loader || reduced || sessionStorage.getItem('pix3l:loader-v4') === '1') {
     if (loader) loader.style.display = 'none';
     document.body.classList.add('is-ready');
     return;
   }
 
-  sessionStorage.setItem('pix3l:loader-v3', '1');
+  sessionStorage.setItem('pix3l:loader-v4', '1');
   const start = performance.now();
-  const duration = 480;
+  const duration = 420;
 
   function step(now) {
     const p = Math.min(1, (now - start) / duration);
-    const pct = Math.round(p * 100);
-    if (numEl) numEl.textContent = String(pct).padStart(3, '0');
+    if (numEl) numEl.textContent = String(Math.round(p * 100)).padStart(3, '0');
     if (bar) bar.style.transform = 'scaleX(' + p + ')';
-    if (p < 1) {
-      requestAnimationFrame(step);
-    } else {
-      setTimeout(finish, 80);
-    }
+    if (p < 1) requestAnimationFrame(step);
+    else setTimeout(finish, 60);
   }
   requestAnimationFrame(step);
 }
 
-/* ── 2. HERO VIDEO: pause off-screen, respect Data Saver / Reduced Motion ── */
-function initHeroVideoGuard() {
-  const video = document.getElementById('heroVideo');
-  if (!video) return;
+/* ── 2. INTERACTIVE OPTICAL VIEWFINDER HERO ── */
+function initInteractiveHero() {
+  const hero      = document.getElementById('hero');
+  const stage     = document.getElementById('heroStage');
+  const ambient   = document.getElementById('heroAmbient');
+  const aperture  = document.getElementById('heroAperture');
+  const ring      = document.getElementById('heroLensRing');
+  const lensLabel = document.getElementById('heroLensLabel');
+  const hudFrame  = document.getElementById('heroHudFrame');
+  const hudCoords = document.getElementById('heroHudCoords');
+  const openBtn   = document.getElementById('heroOpenBtn');
+  const openText  = document.getElementById('heroOpenText');
+  const canvas    = document.getElementById('heroGrid');
+  const frameBtns = document.querySelectorAll('.hf-btn');
+  if (!hero || !stage || !ambient || !aperture) return;
 
-  const reduced  = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const saveData = navigator.connection && navigator.connection.saveData;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let activeIdx = 0;
 
-  if (reduced || saveData) {
-    video.pause();
-    video.removeAttribute('autoplay');
-    video.preload = 'none';
-    return;
+  // Target & smoothed lens position (in px inside stage)
+  let rect = stage.getBoundingClientRect();
+  let tx = rect.width * 0.62;
+  let ty = rect.height * 0.42;
+  let cx = tx;
+  let cy = ty;
+  let rafId = null;
+
+  // Canvas viewfinder crosshair ticks (idle-free: redraws only while lens moves/resizes)
+  const ctx = canvas && !reduced ? canvas.getContext('2d') : null;
+  let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  const resizeCanvas = () => {
+    rect = stage.getBoundingClientRect();
+    if (!ctx) return;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.max(1, Math.round(rect.width * dpr));
+    canvas.height = Math.max(1, Math.round(rect.height * dpr));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawGrid(cx, cy);
+  };
+
+  function drawGrid(px, py) {
+    if (!ctx) return;
+    const w = rect.width;
+    const h = rect.height;
+    ctx.clearRect(0, 0, w, h);
+
+    const gap = w < 640 ? 48 : 64;
+    const maxDist = w < 640 ? 180 : 260;
+
+    for (let y = gap / 2; y < h; y += gap) {
+      for (let x = gap / 2; x < w; x += gap) {
+        const dx = px - x;
+        const dy = py - y;
+        const dist = Math.hypot(dx, dy);
+        const pull = Math.max(0, 1 - dist / maxDist);
+        const len = 3.5 + pull * 6.5;
+        const alpha = 0.1 + pull * 0.45;
+        const angle = pull > 0 ? Math.atan2(dy, dx) : 0;
+
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+        ctx.strokeStyle = pull > 0.35
+          ? 'rgba(201, 168, 76, ' + alpha.toFixed(2) + ')'
+          : 'rgba(240, 237, 232, ' + alpha.toFixed(2) + ')';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(-len, 0);
+        ctx.lineTo(len, 0);
+        if (pull < 0.15) {
+          ctx.moveTo(0, -len);
+          ctx.lineTo(0, len);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
   }
 
-  if (!('IntersectionObserver' in window)) return;
-  const io = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        video.play().catch(() => {});
-      } else {
-        video.pause();
-      }
+  const updateLensDOM = () => {
+    const pxPct = (cx / Math.max(1, rect.width)) * 100;
+    const pyPct = (cy / Math.max(1, rect.height)) * 100;
+    stage.style.setProperty('--mx', cx.toFixed(1) + 'px');
+    stage.style.setProperty('--my', cy.toFixed(1) + 'px');
+    if (ring) {
+      ring.style.transform = 'translate3d(' + cx.toFixed(1) + 'px,' + cy.toFixed(1) + 'px,0)';
+    }
+    if (hudCoords) {
+      const ix = String(Math.round(Math.max(0, Math.min(100, pxPct)))).padStart(3, '0');
+      const iy = String(Math.round(Math.max(0, Math.min(100, pyPct)))).padStart(3, '0');
+      hudCoords.textContent = 'X ' + ix + ' · Y ' + iy;
+    }
+    drawGrid(cx, cy);
+  };
+
+  const stepLens = () => {
+    cx += (tx - cx) * 0.15;
+    cy += (ty - cy) * 0.15;
+    updateLensDOM();
+    if (Math.abs(tx - cx) > 0.35 || Math.abs(ty - cy) > 0.35) {
+      rafId = requestAnimationFrame(stepLens);
+    } else {
+      cx = tx;
+      cy = ty;
+      updateLensDOM();
+      rafId = null;
+    }
+  };
+
+  const setTarget = (clientX, clientY) => {
+    if (reduced) return;
+    rect = stage.getBoundingClientRect();
+    tx = Math.max(0, Math.min(rect.width, clientX - rect.left));
+    ty = Math.max(0, Math.min(rect.height, clientY - rect.top));
+    if (!rafId) rafId = requestAnimationFrame(stepLens);
+  };
+
+  // Pointer (mouse) tracking
+  hero.addEventListener('mouseenter', () => document.body.classList.add('in-hero-stage'));
+  hero.addEventListener('mouseleave', () => document.body.classList.remove('in-hero-stage'));
+  hero.addEventListener('mousemove', e => setTarget(e.clientX, e.clientY), { passive: true });
+
+  // Touch drag/tap tracking on phone (never blocks vertical scrolling)
+  hero.addEventListener('touchstart', e => {
+    if (e.target.closest('a, button')) return;
+    const t = e.touches[0];
+    if (t) setTarget(t.clientX, t.clientY);
+  }, { passive: true });
+  hero.addEventListener('touchmove', e => {
+    const t = e.touches[0];
+    if (t) setTarget(t.clientX, t.clientY);
+  }, { passive: true });
+
+  // Click empty stage area to open the currently focused frame
+  stage.addEventListener('click', () => {
+    const f = HERO_FRAMES[activeIdx];
+    if (f) window.openLightbox(f.title, f.desc, f.src, f.type);
+  });
+
+  // Switch active frame (with subtle optical shutter fade)
+  const selectFrame = (idx) => {
+    if (idx < 0 || idx >= HERO_FRAMES.length) return;
+    activeIdx = idx;
+    const f = HERO_FRAMES[idx];
+
+    frameBtns.forEach((b, i) => {
+      const isActive = i === idx;
+      b.classList.toggle('active', isActive);
+      b.setAttribute('aria-selected', isActive ? 'true' : 'false');
     });
-  }, { threshold: 0.05 });
-  io.observe(video);
+
+    if (hudFrame) hudFrame.textContent = 'FRAME ' + f.num + ' / 05';
+    if (lensLabel) lensLabel.textContent = f.aperture;
+    if (openText) openText.textContent = f.label;
+
+    stage.classList.add('is-swapping');
+    const preload = new Image();
+    preload.onload = () => {
+      ambient.src = f.poster;
+      aperture.src = f.poster;
+      aperture.alt = 'Featured frame — ' + f.title;
+      stage.classList.remove('is-swapping');
+    };
+    preload.onerror = () => stage.classList.remove('is-swapping');
+    preload.src = f.poster;
+  };
+
+  frameBtns.forEach(btn => {
+    btn.addEventListener('click', () => selectFrame(parseInt(btn.dataset.frame, 10)));
+  });
+
+  if (openBtn) {
+    openBtn.addEventListener('click', () => {
+      const f = HERO_FRAMES[activeIdx];
+      if (f) window.openLightbox(f.title, f.desc, f.src, f.type);
+    });
+  }
+
+  // Arrow keys cycle hero frames when not typing or in lightbox/menu
+  document.addEventListener('keydown', e => {
+    if (document.body.style.overflow === 'hidden') return;
+    const tag = document.activeElement && document.activeElement.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (window.scrollY > window.innerHeight * 0.7) return;
+    if (e.key === 'ArrowRight') selectFrame((activeIdx + 1) % HERO_FRAMES.length);
+    if (e.key === 'ArrowLeft') selectFrame((activeIdx - 1 + HERO_FRAMES.length) % HERO_FRAMES.length);
+  });
+
+  // Initial sizing & lens placement
+  if (lensLabel) lensLabel.textContent = HERO_FRAMES[0].aperture;
+  resizeCanvas();
+  if (!reduced) updateLensDOM();
+  window.addEventListener('resize', () => {
+    const prevW = rect.width || 1;
+    const prevH = rect.height || 1;
+    const rx = cx / prevW;
+    const ry = cy / prevH;
+    resizeCanvas();
+    cx = tx = rect.width * rx;
+    cy = ty = rect.height * ry;
+    if (!reduced) updateLensDOM();
+  }, { passive: true });
 }
 
 /* ── 3. NAV SOLID ON SCROLL ── */
@@ -124,7 +350,7 @@ function fitHeroBrand() {
   }
 }
 
-/* ── 5. NATIVE SCROLL REVEALS (zero blank gaps on fast scroll) ── */
+/* ── 5. NATIVE SCROLL REVEALS ── */
 function initScrollReveals() {
   const targets = document.querySelectorAll('[data-reveal], #worksWordRow');
   if (!('IntersectionObserver' in window)) {
@@ -141,8 +367,7 @@ function initScrollReveals() {
   }, { rootMargin: '60px 0px 60px 0px', threshold: 0.01 });
 
   targets.forEach(el => {
-    const rect = el.getBoundingClientRect();
-    if (rect.top < window.innerHeight + 60) {
+    if (el.getBoundingClientRect().top < window.innerHeight + 60) {
       el.classList.add('is-visible');
     } else {
       io.observe(el);
@@ -150,7 +375,7 @@ function initScrollReveals() {
   });
 }
 
-/* ── 6. CUSTOM CURSOR (strictly desktop non-touch, stops rAF when idle) ── */
+/* ── 6. CUSTOM CURSOR (desktop non-touch only) ── */
 function initCustomCursor() {
   if (window.innerWidth <= 900 ||
       'ontouchstart' in window ||
@@ -309,10 +534,8 @@ window.openLightbox = function(title, desc, src, type) {
   const stage   = document.getElementById('lightboxStage');
   const titleEl = document.getElementById('lightboxTitle');
   const descEl  = document.getElementById('lightboxDesc');
-  const heroVid = document.getElementById('heroVideo');
   if (!lb || !stage) return;
 
-  if (heroVid) heroVid.pause();
   if (titleEl) titleEl.textContent = title || '';
   if (descEl)  descEl.textContent  = desc || '';
   stage.innerHTML = '';
@@ -338,9 +561,8 @@ window.openLightbox = function(title, desc, src, type) {
 };
 
 window.closeLightbox = function() {
-  const lb      = document.getElementById('lightbox');
-  const stage   = document.getElementById('lightboxStage');
-  const heroVid = document.getElementById('heroVideo');
+  const lb    = document.getElementById('lightbox');
+  const stage = document.getElementById('lightboxStage');
   if (!lb) return;
 
   lb.classList.remove('is-open');
@@ -348,11 +570,6 @@ window.closeLightbox = function() {
   document.body.classList.remove('has-lightbox');
   document.body.style.overflow = '';
   if (stage) setTimeout(() => { stage.innerHTML = ''; }, 240);
-  const saveData = navigator.connection && navigator.connection.saveData;
-  if (heroVid && !saveData && window.scrollY < window.innerHeight &&
-      !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    heroVid.play().catch(() => {});
-  }
 };
 
 /* ── 11. SERVICE CLICK -> PREFILL CONTACT ── */
