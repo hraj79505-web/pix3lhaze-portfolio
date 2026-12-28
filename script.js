@@ -17,7 +17,7 @@ const EMAILJS_PUBLIC_KEY  = '5ipBI6nAKDHFqSDGo';
 const HERO_FRAMES = [
   {
     num: '01',
-    label: "watch madhuram '26",
+    label: 'watch madhuram',
     aperture: 'f/1.4 · 60fps',
     title: "Madhuram '26 — Cultural Event Edit",
     desc: 'High-energy stage performance & beat-synced video edit',
@@ -142,10 +142,11 @@ function initInteractiveHero() {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let activeIdx = 0;
 
-  // Target & smoothed lens position (in px inside stage)
+  // Target & smoothed lens position (upper open canvas on mobile so headline stays crystal clear)
   let rect = stage.getBoundingClientRect();
-  let tx = rect.width * 0.62;
-  let ty = rect.height * 0.42;
+  const isMobileInit = () => window.innerWidth <= 720;
+  let tx = rect.width * (isMobileInit() ? 0.5 : 0.62);
+  let ty = rect.height * (isMobileInit() ? 0.28 : 0.42);
   let cx = tx;
   let cy = ty;
   let rafId = null;
@@ -246,13 +247,14 @@ function initInteractiveHero() {
   hero.addEventListener('mouseleave', () => document.body.classList.remove('in-hero-stage'));
   hero.addEventListener('mousemove', e => setTarget(e.clientX, e.clientY), { passive: true });
 
-  // Touch drag/tap tracking on phone (never blocks vertical scrolling)
+  // Touch drag/tap tracking on phone (never blocks vertical scroll or hijacks tab taps)
   hero.addEventListener('touchstart', e => {
-    if (e.target.closest('a, button')) return;
+    if (e.target.closest('a, button, .hero-foot')) return;
     const t = e.touches[0];
     if (t) setTarget(t.clientX, t.clientY);
   }, { passive: true });
   hero.addEventListener('touchmove', e => {
+    if (e.target.closest('a, button, .hero-foot')) return;
     const t = e.touches[0];
     if (t) setTarget(t.clientX, t.clientY);
   }, { passive: true });

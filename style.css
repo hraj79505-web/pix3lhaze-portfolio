@@ -1236,10 +1236,10 @@ body.is-ready .hero-brand { opacity: 0.95; transform: translateY(0); }
   .hero { padding-top: 56px; }
   .hero-hud { padding-top: 10px; font-size: 9.5px; letter-spacing: 0.12em; }
   .hud-hint { display: none; }
-  .hero-stage { --r: 120px; }
+  .hero-stage { --r: 112px; }
   .hero-inner { padding-top: 20px; padding-bottom: 14px; }
   .hero-kicker { font-size: 10px; letter-spacing: 0.13em; }
-  .hero-cta-wrap .btn-pill { padding: 10px 16px; font-size: 11px; }
+  .hero-cta-wrap .btn-pill { padding: 10px 15px; font-size: 11px; white-space: nowrap; }
   .hero-frames { grid-template-columns: repeat(5, 1fr); }
   .hf-btn { justify-content: center; padding: 10px 4px; gap: 0; }
   .hf-name { display: none; }
