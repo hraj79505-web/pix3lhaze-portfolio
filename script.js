@@ -26,16 +26,13 @@ document.addEventListener('DOMContentLoaded', () => {
   initWorkFilters();
   initLightbox();
   initHeadingTouch();
-  initBriefInputs();
+  initLedgerOptions();
   initFormValidation();
   initSmoothScroll();
   fitHeroBrand();
   window.addEventListener('resize', fitHeroBrand, { passive: true });
   if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(() => {
-      fitHeroBrand();
-      document.querySelectorAll('.blank-select').forEach(syncBlankSelect);
-    });
+    document.fonts.ready.then(fitHeroBrand);
   }
 });
 
@@ -492,43 +489,28 @@ window.closeLightbox = function() {
   }
 };
 
-// autosize inline blank inputs and selects in the contact letter
-function syncBlankInput(el) {
-  const min = parseInt(el.dataset.min || '10', 10);
-  const val = el.value.trim();
-  const len = val ? Math.max(min, val.length + 1) : min;
-  el.style.width = Math.min(len, 34) + 'ch';
-  el.classList.toggle('is-filled', val.length > 0);
-}
-
-let measureCanvas = null;
-function measureTextPx(text, el) {
-  try {
-    if (!measureCanvas) measureCanvas = document.createElement('canvas');
-    const ctx = measureCanvas.getContext('2d');
-    ctx.font = getComputedStyle(el).font;
-    return ctx.measureText(text).width;
-  } catch (_) {
-    return 0;
-  }
-}
-
-function syncBlankSelect(el) {
-  const opt = el.options[el.selectedIndex];
-  const label = opt ? opt.text : '';
-  const px = measureTextPx(label, el);
-  el.style.width = px > 0 ? Math.ceil(px + 30) + 'px' : Math.max(8, label.length * 0.88 + 2.4) + 'ch';
-  el.classList.toggle('is-filled', el.value !== '');
-}
-
-function initBriefInputs() {
-  document.querySelectorAll('.blank-input').forEach(el => {
-    syncBlankInput(el);
-    el.addEventListener('input', () => syncBlankInput(el));
+// sync inline ledger options to hidden selects for EmailJS
+function syncLedgerOptions(selectId, value) {
+  const group = document.querySelector('.ledger-options[data-sync="' + selectId + '"]');
+  if (!group) return;
+  group.querySelectorAll('.ledger-opt').forEach(btn => {
+    const active = btn.dataset.value === value && value !== '';
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
   });
-  document.querySelectorAll('.blank-select').forEach(el => {
-    syncBlankSelect(el);
-    el.addEventListener('change', () => syncBlankSelect(el));
+}
+
+function initLedgerOptions() {
+  document.querySelectorAll('.ledger-options[data-sync]').forEach(group => {
+    const select = document.getElementById(group.dataset.sync);
+    if (!select) return;
+    group.querySelectorAll('.ledger-opt').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const next = select.value === btn.dataset.value ? '' : btn.dataset.value;
+        select.value = next;
+        syncLedgerOptions(group.dataset.sync, next);
+      });
+    });
   });
 }
 
@@ -539,7 +521,7 @@ window.selectService = function(serviceName) {
   const contact = document.getElementById('contact');
   if (select) {
     select.value = serviceName;
-    syncBlankSelect(select);
+    syncLedgerOptions('contactService', serviceName);
   }
   if (contact) contact.scrollIntoView({ behavior: 'smooth' });
   setTimeout(() => { if (nameInp) nameInp.focus({ preventScroll: true }); }, 450);
@@ -632,8 +614,8 @@ window.handleFormSubmit = async (e) => {
     }
     setIcon(ICON_CHECK, false);
     form.reset();
-    document.querySelectorAll('.blank-input').forEach(syncBlankInput);
-    document.querySelectorAll('.blank-select').forEach(syncBlankSelect);
+    syncLedgerOptions('contactService', '');
+    syncLedgerOptions('contactBudget', '');
     FORM_RULES.forEach(rule => {
       const input = document.getElementById(rule.id);
       if (input) input.removeAttribute('aria-invalid');

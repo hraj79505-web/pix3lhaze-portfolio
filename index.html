@@ -479,55 +479,100 @@
             </div>
           </div>
 
-          <form class="contact-form brief-letter" id="contactForm" onsubmit="handleFormSubmit(event)" novalidate>
-            <p class="brief-line">
-              Hi Himanshu, I&rsquo;m
-              <input type="text" id="contactName" name="from_name" class="blank-input" data-min="10" placeholder="your name" autocomplete="name" aria-label="Your name" required aria-describedby="err-name" />
-              and you can reach me at
-              <input type="email" id="contactEmail" name="from_email" class="blank-input" data-min="14" placeholder="you@email.com" autocomplete="email" aria-label="Your email" required aria-describedby="err-email" />
-            </p>
-
-            <p class="brief-line">
-              I&rsquo;m looking for
-              <select id="contactService" name="service" class="blank-select" aria-label="Service">
-                <option value="">a service</option>
-                <option value="Video Editing">video editing</option>
-                <option value="Color Grading">color grading</option>
-                <option value="Cinematography">cinematography</option>
-                <option value="Photography">photography</option>
-                <option value="Reels / Shorts">reels / shorts</option>
-                <option value="Web Development">web development</option>
-                <option value="Other">something else</option>
-              </select>
-              with a budget around
-              <select id="contactBudget" name="budget" class="blank-select" aria-label="Budget">
-                <option value="">to be discussed</option>
-                <option value="Under ₹5,000">under &#8377;5k</option>
-                <option value="₹5,000 – ₹15,000">&#8377;5k &ndash; &#8377;15k</option>
-                <option value="₹15,000 – ₹50,000">&#8377;15k &ndash; &#8377;50k</option>
-                <option value="₹50,000+">&#8377;50k+</option>
-              </select>
-            </p>
-
-            <div class="brief-note">
-              <label for="contactMessage" class="brief-note-lead">Here&rsquo;s what I&rsquo;m making</label>
-              <textarea id="contactMessage" name="message" class="blank-textarea" rows="3" placeholder="a reel, short film, launch site, timeline, or reference link..." required aria-describedby="err-message"></textarea>
+          <form class="contact-form ledger-form" id="contactForm" onsubmit="handleFormSubmit(event)" novalidate>
+            <div class="ledger-row">
+              <div class="ledger-key">
+                <span class="ledger-num" aria-hidden="true">01</span>
+                <label for="contactName" class="ledger-label">Name</label>
+              </div>
+              <div class="ledger-val">
+                <input type="text" id="contactName" name="from_name" placeholder="Your name" autocomplete="name" required aria-describedby="err-name" />
+                <p class="field-error" id="err-name" role="alert"></p>
+              </div>
             </div>
 
-            <div class="brief-errors" aria-live="polite">
-              <p class="field-error" id="err-name" role="alert"></p>
-              <p class="field-error" id="err-email" role="alert"></p>
-              <p class="field-error" id="err-message" role="alert"></p>
+            <div class="ledger-row">
+              <div class="ledger-key">
+                <span class="ledger-num" aria-hidden="true">02</span>
+                <label for="contactEmail" class="ledger-label">Email</label>
+              </div>
+              <div class="ledger-val">
+                <input type="email" id="contactEmail" name="from_email" placeholder="you@email.com" autocomplete="email" required aria-describedby="err-email" />
+                <p class="field-error" id="err-email" role="alert"></p>
+              </div>
             </div>
 
-            <div class="form-actions">
-              <button type="submit" id="submitBtn" class="btn-submit">
-                <span id="submitText">Send Message</span>
-                <svg id="submitIcon" class="btn-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
-                </svg>
-              </button>
-              <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
+            <div class="ledger-row">
+              <div class="ledger-key">
+                <span class="ledger-num" aria-hidden="true">03</span>
+                <span class="ledger-label" id="lbl-scope">Scope</span>
+              </div>
+              <div class="ledger-val">
+                <select id="contactService" name="service" class="sr-only-select" tabindex="-1" aria-hidden="true">
+                  <option value="">Select a service...</option>
+                  <option value="Video Editing">Video Editing</option>
+                  <option value="Color Grading">Color Grading</option>
+                  <option value="Cinematography">Cinematography</option>
+                  <option value="Photography">Photography</option>
+                  <option value="Reels / Shorts">Reels / Shorts</option>
+                  <option value="Web Development">Web Development</option>
+                  <option value="Other">Other</option>
+                </select>
+                <div class="ledger-options" data-sync="contactService" role="group" aria-labelledby="lbl-scope">
+                  <button type="button" class="ledger-opt" data-value="Video Editing" aria-pressed="false">Video Editing</button>
+                  <button type="button" class="ledger-opt" data-value="Color Grading" aria-pressed="false">Color Grading</button>
+                  <button type="button" class="ledger-opt" data-value="Cinematography" aria-pressed="false">Cinematography</button>
+                  <button type="button" class="ledger-opt" data-value="Photography" aria-pressed="false">Photography</button>
+                  <button type="button" class="ledger-opt" data-value="Reels / Shorts" aria-pressed="false">Reels / Shorts</button>
+                  <button type="button" class="ledger-opt" data-value="Web Development" aria-pressed="false">Web Development</button>
+                  <button type="button" class="ledger-opt" data-value="Other" aria-pressed="false">Other</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="ledger-row">
+              <div class="ledger-key">
+                <span class="ledger-num" aria-hidden="true">04</span>
+                <span class="ledger-label" id="lbl-budget">Budget</span>
+              </div>
+              <div class="ledger-val">
+                <select id="contactBudget" name="budget" class="sr-only-select" tabindex="-1" aria-hidden="true">
+                  <option value="">Select budget...</option>
+                  <option value="Under ₹5,000">Under &#8377;5,000</option>
+                  <option value="₹5,000 – ₹15,000">&#8377;5,000 &ndash; &#8377;15,000</option>
+                  <option value="₹15,000 – ₹50,000">&#8377;15,000 &ndash; &#8377;50,000</option>
+                  <option value="₹50,000+">&#8377;50,000+</option>
+                </select>
+                <div class="ledger-options ledger-segments" data-sync="contactBudget" role="group" aria-labelledby="lbl-budget">
+                  <button type="button" class="ledger-opt" data-value="Under ₹5,000" aria-pressed="false">Under &#8377;5k</button>
+                  <button type="button" class="ledger-opt" data-value="₹5,000 – ₹15,000" aria-pressed="false">&#8377;5k &ndash; &#8377;15k</button>
+                  <button type="button" class="ledger-opt" data-value="₹15,000 – ₹50,000" aria-pressed="false">&#8377;15k &ndash; &#8377;50k</button>
+                  <button type="button" class="ledger-opt" data-value="₹50,000+" aria-pressed="false">&#8377;50k+</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="ledger-row ledger-row-area">
+              <div class="ledger-key">
+                <span class="ledger-num" aria-hidden="true">05</span>
+                <label for="contactMessage" class="ledger-label">Brief</label>
+              </div>
+              <div class="ledger-val">
+                <textarea id="contactMessage" name="message" rows="3" placeholder="What are we making? Share timeline, style, or links..." required aria-describedby="err-message"></textarea>
+                <p class="field-error" id="err-message" role="alert"></p>
+              </div>
+            </div>
+
+            <div class="ledger-submit-row">
+              <div class="form-actions">
+                <button type="submit" id="submitBtn" class="btn-submit">
+                  <span id="submitText">Send Message</span>
+                  <svg id="submitIcon" class="btn-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+                  </svg>
+                </button>
+                <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
+              </div>
             </div>
           </form>
         </div>
