@@ -6,6 +6,6 @@
   <rect x="12" y="7" width="8" height="4" fill="#FFFFFF"/>
   <rect x="12" y="15" width="8" height="4" fill="#FFFFFF"/>
   <rect x="20" y="7" width="4" height="12" fill="#FFFFFF"/>
-  <!-- Gold pixel accent dot -->
-  <rect x="22" y="23" width="4" height="4" fill="#D4A017"/>
+  <!-- Red pixel accent dot -->
+  <rect x="22" y="23" width="4" height="4" fill="#FF2A2A"/>
 </svg>
