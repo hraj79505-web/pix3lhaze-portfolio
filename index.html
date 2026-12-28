@@ -17,6 +17,7 @@
   <link rel="icon" type="image/png" href="favicon.png" sizes="512x512" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="apple-touch-icon" sizes="512x512" href="favicon.png" />
+  <link rel="preload" as="image" href="videos/thumb_cine1.webp" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -34,18 +35,14 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
   <meta name="google-site-verification" content="googlea2464adeb76b1ebe" />
 </head>
 <body>
 
-  <!-- SUBTLE FILM GRAIN -->
-  <div class="grain-overlay" aria-hidden="true"></div>
-
   <!-- PRELOADER -->
-  <div class="loader" id="loader">
+  <div class="loader" id="loader" aria-hidden="true">
     <div class="loader-top">
       <span class="loader-meta">PORTFOLIO / 2026</span>
       <span class="loader-meta">INDIA</span>
@@ -55,14 +52,14 @@
       <div class="loader-num" id="loaderNum">000</div>
     </div>
     <div class="loader-bottom">
-      <span class="loader-meta">LOADING FRAMES</span>
+      <span class="loader-meta">LOADING</span>
       <div class="loader-track"><div class="loader-bar" id="loaderBar"></div></div>
     </div>
   </div>
 
-  <!-- CUSTOM CURSOR -->
-  <div class="cursor-dot" id="cursorDot"></div>
-  <div class="cursor-ring" id="cursorRing"><span class="cursor-text" id="cursorText"></span></div>
+  <!-- CUSTOM CURSOR (desktop fine pointer only) -->
+  <div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
+  <div class="cursor-ring" id="cursorRing" aria-hidden="true"><span class="cursor-text" id="cursorText"></span></div>
 
   <!-- FIXED NAVIGATION -->
   <header class="nav" id="nav">
@@ -70,7 +67,7 @@
     <div class="nav-center">
       <span class="nav-status"><span class="status-dot"></span>Available for select projects</span>
     </div>
-    <button class="menu-trigger" id="menuTrigger" aria-label="Open menu">
+    <button class="menu-trigger" id="menuTrigger" type="button" aria-label="Open menu">
       <span class="menu-label">menu</span>
       <div class="menu-dots" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
     </button>
@@ -80,13 +77,13 @@
   <div class="menu-overlay" id="menuOverlay" aria-hidden="true">
     <div class="menu-overlay-top">
       <a href="#hero" class="nav-logo" data-menu-link>pix3l<span>haze</span></a>
-      <button class="menu-close" id="menuClose" aria-label="Close menu">
+      <button class="menu-close" id="menuClose" type="button" aria-label="Close menu">
         <span>close</span>
         <div class="menu-dots is-close" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
       </button>
     </div>
     <div class="menu-overlay-body">
-      <nav class="menu-nav">
+      <nav class="menu-nav" aria-label="Primary">
         <a href="#works" class="menu-nav-link" data-menu-link>
           <span class="menu-nav-num">01</span>
           <span class="menu-nav-text">works</span>
@@ -124,481 +121,479 @@
     </div>
   </div>
 
-  <!-- 01. HERO -->
-  <section class="hero" id="hero">
-    <video class="hero-video" autoplay muted loop playsinline poster="videos/thumb_cine1.jpg">
-      <source src="videos/cine1.mp4" type="video/mp4" />
-    </video>
-    <div class="hero-scrim"></div>
+  <main>
+    <!-- 01. HERO (single lightweight preview loop, paused off-screen) -->
+    <section class="hero" id="hero">
+      <video id="heroVideo" class="hero-video" autoplay muted loop playsinline preload="metadata" poster="videos/thumb_cine1.webp">
+        <source src="videos/cine1_preview.mp4" type="video/mp4" />
+      </video>
+      <div class="hero-scrim" aria-hidden="true"></div>
 
-    <div class="hero-inner">
-      <div class="hero-meta-top reveal-wrap">
-        <p class="hero-kicker">HIMANSHU RAJ &mdash; DIRECTOR, EDITOR &amp; DEVELOPER</p>
-      </div>
-      <div class="hero-tagline">
-        <div class="reveal-wrap"><p class="hero-tag-line">Not a filter. A frame.</p></div>
-        <div class="reveal-wrap"><p class="hero-tag-line">Because every frame is a story.</p></div>
-      </div>
-      <div class="reveal-wrap hero-cta-wrap">
-        <a href="#works" class="btn-pill">
-          <span>explore works</span>
-          <span class="btn-pill-arrow">&#8595;</span>
-        </a>
-      </div>
-    </div>
-
-    <div class="hero-brand-wrap">
-      <h1 class="hero-brand" id="heroBrand">pix3lhaze</h1>
-    </div>
-
-    <div class="hero-bottom">
-      <div class="reveal-wrap"><span class="hero-location">Visual storyteller &middot; India</span></div>
-      <div class="hero-socials reveal-wrap">
-        <a href="https://www.instagram.com/pix3lhaze" target="_blank" rel="noopener">Instagram</a>
-        <span class="sep">/</span>
-        <a href="https://www.linkedin.com/in/himanshu-raj-pix3l/" target="_blank" rel="noopener">LinkedIn</a>
-        <span class="sep">/</span>
-        <a href="#contact">Contact</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- 02. EDITORIAL STATEMENT & SHOWREEL -->
-  <section class="intro">
-    <div class="container">
-      <div class="space-xl"></div>
-      <h2 class="intro-heading" data-reveal>
-        Most creators produce content.<br />I prefer stories.
-      </h2>
-      <div class="space-lg"></div>
-      <div class="intro-layout">
-        <div class="intro-monitor" data-reveal>
-          <div class="monitor-frame" onclick="openLightbox('Cinematography Reel #1', 'Shot & Directed by Himanshu Raj (@pix3lhaze) · 4K 60fps', 'videos/cine1.mp4', 'video')" data-cursor="play reel">
-            <video autoplay muted loop playsinline poster="videos/thumb_cine1.jpg">
-              <source src="videos/cine1.mp4" type="video/mp4" />
-            </video>
-            <div class="monitor-hud">
-              <span>REC &middot; 4K 60FPS</span>
-              <span>PLAY REEL &#8599;</span>
-            </div>
-          </div>
-          <div class="monitor-reflection" aria-hidden="true">
-            <video autoplay muted loop playsinline>
-              <source src="videos/cine1.mp4" type="video/mp4" />
-            </video>
-          </div>
+      <div class="hero-inner">
+        <div class="reveal-wrap">
+          <p class="hero-kicker">HIMANSHU RAJ &mdash; DIRECTOR, EDITOR &amp; DEVELOPER</p>
         </div>
-        <div class="intro-text">
-          <p class="eyebrow" data-reveal>( 01 &mdash; The Perspective )</p>
-          <p class="intro-body" data-reveal>
-            Every shot is intentional. Every cut is deliberate. Every colour is chosen.
-            Through cinematic direction, precision editing, color grading, and modern web craft,
-            I build work that audiences don&rsquo;t just scroll past &mdash; they remember.
-          </p>
-          <div class="intro-disciplines" data-reveal>
-            <span>Video Editing</span>
-            <span>Cinematography</span>
-            <span>Photography</span>
-            <span>Web Development</span>
-          </div>
+        <div class="hero-tagline">
+          <div class="reveal-wrap"><p class="hero-tag-line">Not a filter. A frame.</p></div>
+          <div class="reveal-wrap"><p class="hero-tag-line">Because every frame is a story.</p></div>
         </div>
-      </div>
-      <div class="space-xl"></div>
-    </div>
-  </section>
-
-  <!-- 03. WORKS -->
-  <section id="works" class="works">
-    <div class="container">
-      <div class="works-word-row">
-        <div class="works-letters" aria-label="works">
-          <div class="wl-block"><div class="wl-inner">w</div></div>
-          <div class="wl-block"><div class="wl-inner">o</div></div>
-          <div class="wl-block"><div class="wl-inner">r</div></div>
-          <div class="wl-block"><div class="wl-inner">k</div></div>
-          <div class="wl-block"><div class="wl-inner">s</div></div>
+        <div class="reveal-wrap hero-cta-wrap">
+          <a href="#works" class="btn-pill">
+            <span>explore works</span>
+            <span class="btn-pill-arrow">&#8595;</span>
+          </a>
         </div>
       </div>
 
-      <div class="works-header-bar">
-        <h2 class="works-heading" data-reveal>Good work speaks.<br />Great work stays.</h2>
-        <div class="works-filters" data-reveal>
-          <button class="w-filter active" data-filter="all">All (05)</button>
-          <button class="w-filter" data-filter="cine">Cinematography</button>
-          <button class="w-filter" data-filter="video">Video Edit</button>
-          <button class="w-filter" data-filter="photo">Photography</button>
-        </div>
+      <div class="hero-brand-wrap">
+        <h1 class="hero-brand" id="heroBrand">pix3lhaze</h1>
       </div>
 
-      <div class="space-lg"></div>
-
-      <div class="works-list" id="worksList">
-
-        <!-- WORK 01 -->
-        <article class="work-item" data-category="cine" data-cursor="watch"
-          onclick="openLightbox('Cinematography Reel #1', 'Shot & Directed by Himanshu Raj (@pix3lhaze) · 4K 60fps', 'videos/cine1.mp4', 'video')">
-          <div class="work-row-top">
-            <span class="work-index">01</span>
-            <div class="work-main">
-              <h3 class="work-title">Cinematography Reel #1</h3>
-              <p class="work-sub">Shot &amp; Directed by @pix3lhaze &middot; 4K 60fps</p>
-            </div>
-            <div class="work-meta-right">
-              <span class="work-cat">Cinematography / Direction</span>
-              <span class="work-arrow">&#8599;</span>
-            </div>
-          </div>
-          <div class="work-media-reveal">
-            <div class="work-media-inner">
-              <video autoplay muted loop playsinline poster="videos/thumb_cine1.jpg">
-                <source src="videos/cine1.mp4" type="video/mp4" />
-              </video>
-            </div>
-          </div>
-        </article>
-
-        <!-- WORK 02 -->
-        <article class="work-item" data-category="video" data-cursor="watch"
-          onclick="openLightbox('Madhuram \'26 — Cultural Event Edit', 'High-energy stage performance & beat-synced video edit', 'videos/video1.mp4', 'video')">
-          <div class="work-row-top">
-            <span class="work-index">02</span>
-            <div class="work-main">
-              <h3 class="work-title">Madhuram &rsquo;26</h3>
-              <p class="work-sub">Cultural Event &middot; High-energy stage &amp; beat-synced edit</p>
-            </div>
-            <div class="work-meta-right">
-              <span class="work-cat">Event Edit / Beat Sync</span>
-              <span class="work-arrow">&#8599;</span>
-            </div>
-          </div>
-          <div class="work-media-reveal">
-            <div class="work-media-inner">
-              <img src="videos/thumb1.jpg" alt="Madhuram '26 — Cultural Event Edit" loading="lazy" />
-            </div>
-          </div>
-        </article>
-
-        <!-- WORK 03 -->
-        <article class="work-item" data-category="photo" data-cursor="view"
-          onclick="openLightbox('Photography #1 — Portrait & Fine Art', 'Fine Art & Portrait Photography by Himanshu Raj', 'images/photo1_new.jpg', 'image')">
-          <div class="work-row-top">
-            <span class="work-index">03</span>
-            <div class="work-main">
-              <h3 class="work-title">Portrait &amp; Fine Art</h3>
-              <p class="work-sub">Moments made permanent &middot; Natural light &amp; framing</p>
-            </div>
-            <div class="work-meta-right">
-              <span class="work-cat">Photography / Portrait</span>
-              <span class="work-arrow">&#8599;</span>
-            </div>
-          </div>
-          <div class="work-media-reveal">
-            <div class="work-media-inner">
-              <img src="images/photo1_web.jpg" alt="Portrait & Fine Art Photography" loading="lazy" />
-            </div>
-          </div>
-        </article>
-
-        <!-- WORK 04 -->
-        <article class="work-item" data-category="video" data-cursor="watch"
-          onclick="openLightbox('Video Edit #2 — Commercial Reel', 'Color graded & beat-synced edit · 4K 60fps', 'videos/video2_web.mp4', 'video')">
-          <div class="work-row-top">
-            <span class="work-index">04</span>
-            <div class="work-main">
-              <h3 class="work-title">Commercial Edit #2</h3>
-              <p class="work-sub">Color graded &amp; beat-synced reel &middot; 4K 60fps</p>
-            </div>
-            <div class="work-meta-right">
-              <span class="work-cat">Video Edit / VFX</span>
-              <span class="work-arrow">&#8599;</span>
-            </div>
-          </div>
-          <div class="work-media-reveal">
-            <div class="work-media-inner">
-              <video autoplay muted loop playsinline poster="videos/thumb2.jpg">
-                <source src="videos/video2_web.mp4" type="video/mp4" />
-              </video>
-            </div>
-          </div>
-        </article>
-
-        <!-- WORK 05 -->
-        <article class="work-item" data-category="photo" data-cursor="view"
-          onclick="openLightbox('Photography #2 — Visual Aesthetics', 'Landscape & Visual Aesthetics by Himanshu Raj', 'images/photo2_new.jpg', 'image')">
-          <div class="work-row-top">
-            <span class="work-index">05</span>
-            <div class="work-main">
-              <h3 class="work-title">Landscape &amp; Aesthetics</h3>
-              <p class="work-sub">Atmosphere, color &amp; stillness</p>
-            </div>
-            <div class="work-meta-right">
-              <span class="work-cat">Photography / Landscape</span>
-              <span class="work-arrow">&#8599;</span>
-            </div>
-          </div>
-          <div class="work-media-reveal">
-            <div class="work-media-inner">
-              <img src="images/photo2_web.jpg" alt="Landscape & Visual Aesthetics" loading="lazy" />
-            </div>
-          </div>
-        </article>
-
-      </div>
-
-      <div class="space-md"></div>
-      <div class="works-footer-row">
-        <span>&copy; 24 &middot; 26</span>
-        <a href="https://www.instagram.com/pix3lhaze" target="_blank" rel="noopener">More reels on Instagram &#8599;</a>
-        <span>(05 works)</span>
-      </div>
-      <div class="space-xl"></div>
-    </div>
-  </section>
-
-  <!-- 04. STUDIO / ABOUT -->
-  <section id="studio" class="studio">
-    <div class="container">
-      <div class="space-xl"></div>
-      <p class="eyebrow" data-reveal>( 02 &mdash; The Creator )</p>
-      <div class="space-md"></div>
-
-      <div class="studio-grid">
-        <div class="studio-bio-col">
-          <p class="studio-bio" data-reveal>
-            I&rsquo;m <strong>Himanshu Raj</strong> (@pix3lhaze) &mdash; a video editor, cinematographer,
-            photographer, and web developer from India.
-          </p>
-          <p class="studio-sub-bio" data-reveal>
-            We called it pix3lhaze because it started as a single frame open enough to become anything:
-            a film, a reel, a photograph, or an interactive website. Every project is built with deliberate pacing,
-            clean color science, and sharp attention to craft.
-          </p>
-        </div>
-
-        <div class="studio-portrait-col" data-reveal>
-          <div class="portrait-frame">
-            <img src="images/himanshu_about.png" alt="Himanshu Raj (@pix3lhaze)" class="portrait-img" loading="lazy" />
-            <div class="portrait-caption">
-              <span>HIMANSHU RAJ</span>
-              <span>@PIX3LHAZE</span>
-            </div>
-          </div>
+      <div class="hero-bottom">
+        <div class="reveal-wrap"><span class="hero-location">Visual storyteller &middot; India</span></div>
+        <div class="hero-socials reveal-wrap">
+          <a href="https://www.instagram.com/pix3lhaze" target="_blank" rel="noopener">Instagram</a>
+          <span class="sep">/</span>
+          <a href="https://www.linkedin.com/in/himanshu-raj-pix3l/" target="_blank" rel="noopener">LinkedIn</a>
+          <span class="sep">/</span>
+          <a href="#contact">Contact</a>
         </div>
       </div>
+    </section>
 
-      <div class="space-xl"></div>
-      <h2 class="studio-headline" data-reveal>Forms follow<br />vision.</h2>
-      <div class="space-lg"></div>
-
-      <!-- SOFTWARE TOOLKIT (Clean Editorial Strip, no fake %) -->
-      <div class="toolkit-block" data-reveal>
-        <p class="eyebrow">Tools &amp; Stack</p>
-        <div class="toolkit-grid">
-          <div class="tool-chip"><img src="images/logos/premiere.svg" alt="Premiere Pro" /><span>Premiere Pro</span></div>
-          <div class="tool-chip"><img src="images/logos/davinci.svg" alt="DaVinci Resolve" /><span>DaVinci Resolve</span></div>
-          <div class="tool-chip"><img src="images/logos/aftereffects.svg" alt="After Effects" /><span>After Effects</span></div>
-          <div class="tool-chip"><img src="images/logos/photoshop.svg" alt="Photoshop" /><span>Photoshop</span></div>
-          <div class="tool-chip"><img src="images/logos/lightroom.svg" alt="Lightroom" /><span>Lightroom</span></div>
-          <div class="tool-chip"><img src="images/logos/capcut.svg" alt="CapCut" /><span>CapCut</span></div>
-          <div class="tool-chip"><img src="images/logos/canva.svg" alt="Canva" /><span>Canva</span></div>
-          <div class="tool-chip"><img src="images/logos/html5.svg" alt="HTML5" /><span>HTML5</span></div>
-          <div class="tool-chip"><img src="images/logos/css3.svg" alt="CSS3" /><span>CSS3</span></div>
-          <div class="tool-chip"><img src="images/logos/javascript.svg" alt="JavaScript" /><span>JavaScript</span></div>
+    <!-- 02. EDITORIAL STATEMENT & SHOWREEL STILL -->
+    <section class="intro">
+      <div class="container">
+        <div class="space-xl"></div>
+        <h2 class="intro-heading" data-reveal>
+          Most creators produce content.<br />I prefer stories.
+        </h2>
+        <div class="space-lg"></div>
+        <div class="intro-layout">
+          <div class="intro-monitor" data-reveal>
+            <div class="monitor-frame" role="button" tabindex="0"
+              onclick="openLightbox('Cinematography Reel #1', 'Shot & Directed by Himanshu Raj (@pix3lhaze) · 4K 60fps', 'videos/cine1.mp4', 'video')"
+              data-cursor="play reel" aria-label="Play Cinematography Reel #1">
+              <img src="videos/thumb_cine1.webp" alt="Cinematography Reel #1 preview frame" loading="lazy" decoding="async" />
+              <div class="monitor-play" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+              </div>
+              <div class="monitor-hud">
+                <span>REEL &middot; 4K 60FPS</span>
+                <span>PLAY FULL &#8599;</span>
+              </div>
+            </div>
+          </div>
+          <div class="intro-text">
+            <p class="eyebrow" data-reveal>( 01 &mdash; The Perspective )</p>
+            <p class="intro-body" data-reveal>
+              Every shot is intentional. Every cut is deliberate. Every colour is chosen.
+              Through cinematic direction, precision editing, color grading, and modern web craft,
+              I build work that audiences don&rsquo;t just scroll past &mdash; they remember.
+            </p>
+            <div class="intro-disciplines" data-reveal>
+              <span>Video Editing</span>
+              <span>Cinematography</span>
+              <span>Photography</span>
+              <span>Web Development</span>
+            </div>
+          </div>
         </div>
+        <div class="space-xl"></div>
       </div>
+    </section>
 
-      <div class="space-xl"></div>
-    </div>
-  </section>
-
-  <!-- 05. CLIENT SCREENING (REAL VIDEO TESTIMONIAL) -->
-  <section id="client" class="client-section">
-    <div class="container">
-      <div class="space-xl"></div>
-      <p class="eyebrow" data-reveal>( 03 &mdash; Client Perspective )</p>
-      <div class="space-md"></div>
-
-      <div class="client-grid">
-        <div class="client-video-wrap" data-reveal>
-          <video id="testiVideo" src="videos/testimonial.mp4" controls playsinline preload="metadata"></video>
-        </div>
-        <div class="client-quote-col">
-          <blockquote class="client-quote" data-reveal>
-            &ldquo;Working with Himanshu was an incredible experience. His visual storytelling,
-            campaign edits, and cinematic vision gave our message powerful impact and reach.&rdquo;
-          </blockquote>
-          <div class="client-author" data-reveal>
-            <span class="client-name">Ranveer Singh</span>
-            <span class="client-role">Politician &amp; Leader</span>
-          </div>
-          <div class="client-cta" data-reveal>
-            <a href="#contact" class="btn-pill">
-              <span>start a project</span>
-              <span class="btn-pill-arrow">&#8594;</span>
-            </a>
+    <!-- 03. WORKS (lightweight static WebP previews; videos load only in lightbox) -->
+    <section id="works" class="works">
+      <div class="container">
+        <div class="works-word-row" id="worksWordRow">
+          <div class="works-letters" aria-label="works">
+            <div class="wl-block"><div class="wl-inner">w</div></div>
+            <div class="wl-block"><div class="wl-inner">o</div></div>
+            <div class="wl-block"><div class="wl-inner">r</div></div>
+            <div class="wl-block"><div class="wl-inner">k</div></div>
+            <div class="wl-block"><div class="wl-inner">s</div></div>
           </div>
         </div>
+
+        <div class="works-header-bar">
+          <h2 class="works-heading" data-reveal>Good work speaks.<br />Great work stays.</h2>
+          <div class="works-filters" data-reveal>
+            <button class="w-filter active" type="button" data-filter="all">All (05)</button>
+            <button class="w-filter" type="button" data-filter="cine">Cinematography</button>
+            <button class="w-filter" type="button" data-filter="video">Video Edit</button>
+            <button class="w-filter" type="button" data-filter="photo">Photography</button>
+          </div>
+        </div>
+
+        <div class="space-lg"></div>
+
+        <div class="works-list" id="worksList">
+
+          <!-- WORK 01 -->
+          <article class="work-item" data-category="cine" data-cursor="watch" role="button" tabindex="0"
+            onclick="openLightbox('Cinematography Reel #1', 'Shot & Directed by Himanshu Raj (@pix3lhaze) · 4K 60fps', 'videos/cine1.mp4', 'video')">
+            <div class="work-row-top">
+              <span class="work-index">01</span>
+              <div class="work-main">
+                <h3 class="work-title">Cinematography Reel #1</h3>
+                <p class="work-sub">Shot &amp; Directed by @pix3lhaze &middot; 4K 60fps</p>
+              </div>
+              <div class="work-meta-right">
+                <span class="work-cat">Cinematography / Direction</span>
+                <span class="work-arrow">&#8599;</span>
+              </div>
+            </div>
+            <div class="work-media-reveal">
+              <div class="work-media-inner">
+                <img class="thumb-cine" src="videos/thumb_cine1.webp" alt="Cinematography Reel #1" loading="lazy" decoding="async" />
+              </div>
+            </div>
+          </article>
+
+          <!-- WORK 02 -->
+          <article class="work-item" data-category="video" data-cursor="watch" role="button" tabindex="0"
+            onclick="openLightbox('Madhuram \'26 — Cultural Event Edit', 'High-energy stage performance & beat-synced video edit', 'videos/video1.mp4', 'video')">
+            <div class="work-row-top">
+              <span class="work-index">02</span>
+              <div class="work-main">
+                <h3 class="work-title">Madhuram &rsquo;26</h3>
+                <p class="work-sub">Cultural Event &middot; High-energy stage &amp; beat-synced edit</p>
+              </div>
+              <div class="work-meta-right">
+                <span class="work-cat">Event Edit / Beat Sync</span>
+                <span class="work-arrow">&#8599;</span>
+              </div>
+            </div>
+            <div class="work-media-reveal">
+              <div class="work-media-inner">
+                <img class="thumb-madhuram" src="videos/thumb1.webp" alt="Madhuram '26 — Cultural Event Edit" loading="lazy" decoding="async" />
+              </div>
+            </div>
+          </article>
+
+          <!-- WORK 03 -->
+          <article class="work-item" data-category="photo" data-cursor="view" role="button" tabindex="0"
+            onclick="openLightbox('Photography #1 — Portrait & Fine Art', 'Fine Art & Portrait Photography by Himanshu Raj', 'images/photo1_web.webp', 'image')">
+            <div class="work-row-top">
+              <span class="work-index">03</span>
+              <div class="work-main">
+                <h3 class="work-title">Portrait &amp; Fine Art</h3>
+                <p class="work-sub">Moments made permanent &middot; Natural light &amp; framing</p>
+              </div>
+              <div class="work-meta-right">
+                <span class="work-cat">Photography / Portrait</span>
+                <span class="work-arrow">&#8599;</span>
+              </div>
+            </div>
+            <div class="work-media-reveal">
+              <div class="work-media-inner">
+                <img src="images/photo1_web.webp" alt="Portrait & Fine Art Photography" loading="lazy" decoding="async" />
+              </div>
+            </div>
+          </article>
+
+          <!-- WORK 04 -->
+          <article class="work-item" data-category="video" data-cursor="watch" role="button" tabindex="0"
+            onclick="openLightbox('Video Edit #2 — Commercial Reel', 'Color graded & beat-synced edit · 4K 60fps', 'videos/video2_web.mp4', 'video')">
+            <div class="work-row-top">
+              <span class="work-index">04</span>
+              <div class="work-main">
+                <h3 class="work-title">Commercial Edit #2</h3>
+                <p class="work-sub">Color graded &amp; beat-synced reel &middot; 4K 60fps</p>
+              </div>
+              <div class="work-meta-right">
+                <span class="work-cat">Video Edit / VFX</span>
+                <span class="work-arrow">&#8599;</span>
+              </div>
+            </div>
+            <div class="work-media-reveal">
+              <div class="work-media-inner">
+                <img src="videos/thumb2.webp" alt="Commercial Edit #2" loading="lazy" decoding="async" />
+              </div>
+            </div>
+          </article>
+
+          <!-- WORK 05 -->
+          <article class="work-item" data-category="photo" data-cursor="view" role="button" tabindex="0"
+            onclick="openLightbox('Photography #2 — Visual Aesthetics', 'Landscape & Visual Aesthetics by Himanshu Raj', 'images/photo2_web.webp', 'image')">
+            <div class="work-row-top">
+              <span class="work-index">05</span>
+              <div class="work-main">
+                <h3 class="work-title">Landscape &amp; Aesthetics</h3>
+                <p class="work-sub">Atmosphere, color &amp; stillness</p>
+              </div>
+              <div class="work-meta-right">
+                <span class="work-cat">Photography / Landscape</span>
+                <span class="work-arrow">&#8599;</span>
+              </div>
+            </div>
+            <div class="work-media-reveal">
+              <div class="work-media-inner">
+                <img src="images/photo2_web.webp" alt="Landscape & Visual Aesthetics" loading="lazy" decoding="async" />
+              </div>
+            </div>
+          </article>
+
+        </div>
+
+        <div class="space-md"></div>
+        <div class="works-footer-row">
+          <span>&copy; 24 &middot; 26</span>
+          <a href="https://www.instagram.com/pix3lhaze" target="_blank" rel="noopener">More reels on Instagram &#8599;</a>
+          <span>(05 works)</span>
+        </div>
+        <div class="space-xl"></div>
       </div>
+    </section>
 
-      <div class="space-xl"></div>
-    </div>
-  </section>
+    <!-- 04. STUDIO / ABOUT -->
+    <section id="studio" class="studio">
+      <div class="container">
+        <div class="space-xl"></div>
+        <p class="eyebrow" data-reveal>( 02 &mdash; The Creator )</p>
+        <div class="space-md"></div>
 
-  <!-- 06. SERVICES INDEX -->
-  <section id="services" class="services-section">
-    <div class="container">
-      <div class="space-xl"></div>
-      <div class="services-header">
-        <p class="eyebrow" data-reveal>( 04 &mdash; Capabilities )</p>
-        <h2 class="services-heading" data-reveal>What I craft<br />for clients.</h2>
+        <div class="studio-grid">
+          <div class="studio-bio-col">
+            <p class="studio-bio" data-reveal>
+              I&rsquo;m <strong>Himanshu Raj</strong> (@pix3lhaze) &mdash; a video editor, cinematographer,
+              photographer, and web developer from India.
+            </p>
+            <p class="studio-sub-bio" data-reveal>
+              We called it pix3lhaze because it started as a single frame open enough to become anything:
+              a film, a reel, a photograph, or an interactive website. Every project is built with deliberate pacing,
+              clean color science, and sharp attention to craft.
+            </p>
+          </div>
+
+          <div class="studio-portrait-col" data-reveal>
+            <div class="portrait-frame">
+              <img src="images/himanshu_about.webp" alt="Himanshu Raj (@pix3lhaze)" class="portrait-img" loading="lazy" decoding="async" />
+              <div class="portrait-caption">
+                <span>HIMANSHU RAJ</span>
+                <span>@PIX3LHAZE</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-xl"></div>
+        <h2 class="studio-headline" data-reveal>Forms follow<br />vision.</h2>
+        <div class="space-lg"></div>
+
+        <!-- SOFTWARE TOOLKIT -->
+        <div class="toolkit-block" data-reveal>
+          <p class="eyebrow">Tools &amp; Stack</p>
+          <div class="toolkit-grid">
+            <div class="tool-chip"><img src="images/logos/premiere.svg" alt="Premiere Pro" loading="lazy" /><span>Premiere Pro</span></div>
+            <div class="tool-chip"><img src="images/logos/davinci.svg" alt="DaVinci Resolve" loading="lazy" /><span>DaVinci Resolve</span></div>
+            <div class="tool-chip"><img src="images/logos/aftereffects.svg" alt="After Effects" loading="lazy" /><span>After Effects</span></div>
+            <div class="tool-chip"><img src="images/logos/photoshop.svg" alt="Photoshop" loading="lazy" /><span>Photoshop</span></div>
+            <div class="tool-chip"><img src="images/logos/lightroom.svg" alt="Lightroom" loading="lazy" /><span>Lightroom</span></div>
+            <div class="tool-chip"><img src="images/logos/capcut.svg" alt="CapCut" loading="lazy" /><span>CapCut</span></div>
+            <div class="tool-chip"><img src="images/logos/canva.svg" alt="Canva" loading="lazy" /><span>Canva</span></div>
+            <div class="tool-chip"><img src="images/logos/html5.svg" alt="HTML5" loading="lazy" /><span>HTML5</span></div>
+            <div class="tool-chip"><img src="images/logos/css3.svg" alt="CSS3" loading="lazy" /><span>CSS3</span></div>
+            <div class="tool-chip"><img src="images/logos/javascript.svg" alt="JavaScript" loading="lazy" /><span>JavaScript</span></div>
+          </div>
+        </div>
+
+        <div class="space-xl"></div>
       </div>
-      <div class="space-lg"></div>
+    </section>
 
-      <div class="services-index">
-        <div class="srv-row" data-reveal onclick="selectService('Video Editing')">
-          <span class="srv-num">01</span>
-          <div class="srv-title-col">
-            <h3>Video Editing</h3>
-            <p>Short films, documentaries, YouTube, commercial &amp; event films, music videos.</p>
+    <!-- 05. CLIENT SCREENING (preload="none" — 0 bytes until played) -->
+    <section id="client" class="client-section">
+      <div class="container">
+        <div class="space-xl"></div>
+        <p class="eyebrow" data-reveal>( 03 &mdash; Client Perspective )</p>
+        <div class="space-md"></div>
+
+        <div class="client-grid">
+          <div class="client-video-wrap" data-reveal>
+            <video id="testiVideo" src="videos/testimonial.mp4" poster="videos/thumb_testimonial.webp" controls playsinline preload="none"></video>
           </div>
-          <span class="srv-price">From &#8377;999</span>
-          <span class="srv-action">Inquire &#8594;</span>
+          <div class="client-quote-col">
+            <blockquote class="client-quote" data-reveal>
+              &ldquo;Working with Himanshu was an incredible experience. His visual storytelling,
+              campaign edits, and cinematic vision gave our message powerful impact and reach.&rdquo;
+            </blockquote>
+            <div class="client-author" data-reveal>
+              <span class="client-name">Ranveer Singh</span>
+              <span class="client-role">Politician &amp; Leader</span>
+            </div>
+            <div class="client-cta" data-reveal>
+              <a href="#contact" class="btn-pill">
+                <span>start a project</span>
+                <span class="btn-pill-arrow">&#8594;</span>
+              </a>
+            </div>
+          </div>
         </div>
 
-        <div class="srv-row" data-reveal onclick="selectService('Color Grading')">
-          <span class="srv-num">02</span>
-          <div class="srv-title-col">
-            <h3>Color Grading</h3>
-            <p>Custom color science, skin tone correction, look development in DaVinci Resolve.</p>
-          </div>
-          <span class="srv-price">From &#8377;1,499</span>
-          <span class="srv-action">Inquire &#8594;</span>
-        </div>
-
-        <div class="srv-row" data-reveal onclick="selectService('Cinematography')">
-          <span class="srv-num">03</span>
-          <div class="srv-title-col">
-            <h3>Cinematography</h3>
-            <p>Commercial shoots, fashion &amp; editorial films, event coverage, brand films.</p>
-          </div>
-          <span class="srv-price">From &#8377;4,999</span>
-          <span class="srv-action">Inquire &#8594;</span>
-        </div>
-
-        <div class="srv-row" data-reveal onclick="selectService('Photography')">
-          <span class="srv-num">04</span>
-          <div class="srv-title-col">
-            <h3>Photography</h3>
-            <p>Portraits, product photography, concerts &amp; events, landscape &amp; travel.</p>
-          </div>
-          <span class="srv-price">From &#8377;2,499</span>
-          <span class="srv-action">Inquire &#8594;</span>
-        </div>
-
-        <div class="srv-row" data-reveal onclick="selectService('Reels / Shorts')">
-          <span class="srv-num">05</span>
-          <div class="srv-title-col">
-            <h3>Reels &amp; Shorts</h3>
-            <p>Vertical edits, beat-synced cuts, transitions, and high-retention short form.</p>
-          </div>
-          <span class="srv-price">From &#8377;499</span>
-          <span class="srv-action">Inquire &#8594;</span>
-        </div>
-
-        <div class="srv-row" data-reveal onclick="selectService('Web Development')">
-          <span class="srv-num">06</span>
-          <div class="srv-title-col">
-            <h3>Web Development</h3>
-            <p>Bespoke portfolios, landing pages, responsive &amp; fast SEO-ready websites.</p>
-          </div>
-          <span class="srv-price">From &#8377;4,999</span>
-          <span class="srv-action">Inquire &#8594;</span>
-        </div>
+        <div class="space-xl"></div>
       </div>
+    </section>
 
-      <div class="space-xl"></div>
-    </div>
-  </section>
+    <!-- 06. SERVICES INDEX -->
+    <section id="services" class="services-section">
+      <div class="container">
+        <div class="space-xl"></div>
+        <div class="services-header">
+          <p class="eyebrow" data-reveal>( 04 &mdash; Capabilities )</p>
+          <h2 class="services-heading" data-reveal>What I craft<br />for clients.</h2>
+        </div>
+        <div class="space-lg"></div>
 
-  <!-- 07. CONTACT -->
-  <section id="contact" class="contact-section">
-    <div class="container">
-      <div class="space-xl"></div>
-      <p class="eyebrow" data-reveal>( 05 &mdash; Contact )</p>
-      <div class="space-md"></div>
-      <h2 class="contact-heading" data-reveal>Let&rsquo;s make<br />something worth<br />watching.</h2>
-      <div class="space-lg"></div>
+        <div class="services-index">
+          <div class="srv-row" data-reveal role="button" tabindex="0" onclick="selectService('Video Editing')">
+            <span class="srv-num">01</span>
+            <div class="srv-title-col">
+              <h3>Video Editing</h3>
+              <p>Short films, documentaries, YouTube, commercial &amp; event films, music videos.</p>
+            </div>
+            <span class="srv-price">From &#8377;999</span>
+            <span class="srv-action">Inquire &#8594;</span>
+          </div>
 
-      <div class="contact-grid">
-        <div class="contact-info">
-          <div class="contact-info-row" data-reveal>
-            <span class="ci-label">Email</span>
-            <a href="mailto:hraj79505@gmail.com" class="ci-val">hraj79505@gmail.com</a>
+          <div class="srv-row" data-reveal role="button" tabindex="0" onclick="selectService('Color Grading')">
+            <span class="srv-num">02</span>
+            <div class="srv-title-col">
+              <h3>Color Grading</h3>
+              <p>Custom color science, skin tone correction, look development in DaVinci Resolve.</p>
+            </div>
+            <span class="srv-price">From &#8377;1,499</span>
+            <span class="srv-action">Inquire &#8594;</span>
           </div>
-          <div class="contact-info-row" data-reveal>
-            <span class="ci-label">Instagram</span>
-            <a href="https://www.instagram.com/pix3lhaze" target="_blank" rel="noopener" class="ci-val">@pix3lhaze &#8599;</a>
+
+          <div class="srv-row" data-reveal role="button" tabindex="0" onclick="selectService('Cinematography')">
+            <span class="srv-num">03</span>
+            <div class="srv-title-col">
+              <h3>Cinematography</h3>
+              <p>Commercial shoots, fashion &amp; editorial films, event coverage, brand films.</p>
+            </div>
+            <span class="srv-price">From &#8377;4,999</span>
+            <span class="srv-action">Inquire &#8594;</span>
           </div>
-          <div class="contact-info-row" data-reveal>
-            <span class="ci-label">LinkedIn</span>
-            <a href="https://www.linkedin.com/in/himanshu-raj-pix3l/" target="_blank" rel="noopener" class="ci-val">himanshu-raj-pix3l &#8599;</a>
+
+          <div class="srv-row" data-reveal role="button" tabindex="0" onclick="selectService('Photography')">
+            <span class="srv-num">04</span>
+            <div class="srv-title-col">
+              <h3>Photography</h3>
+              <p>Portraits, product photography, concerts &amp; events, landscape &amp; travel.</p>
+            </div>
+            <span class="srv-price">From &#8377;2,499</span>
+            <span class="srv-action">Inquire &#8594;</span>
           </div>
-          <div class="contact-info-row" data-reveal>
-            <span class="ci-label">Response</span>
-            <span class="ci-val">Within 24 hours &middot; India</span>
+
+          <div class="srv-row" data-reveal role="button" tabindex="0" onclick="selectService('Reels / Shorts')">
+            <span class="srv-num">05</span>
+            <div class="srv-title-col">
+              <h3>Reels &amp; Shorts</h3>
+              <p>Vertical edits, beat-synced cuts, transitions, and high-retention short form.</p>
+            </div>
+            <span class="srv-price">From &#8377;499</span>
+            <span class="srv-action">Inquire &#8594;</span>
+          </div>
+
+          <div class="srv-row" data-reveal role="button" tabindex="0" onclick="selectService('Web Development')">
+            <span class="srv-num">06</span>
+            <div class="srv-title-col">
+              <h3>Web Development</h3>
+              <p>Bespoke portfolios, landing pages, responsive &amp; fast SEO-ready websites.</p>
+            </div>
+            <span class="srv-price">From &#8377;4,999</span>
+            <span class="srv-action">Inquire &#8594;</span>
           </div>
         </div>
 
-        <form class="contact-form" id="contactForm" onsubmit="handleFormSubmit(event)">
-          <div class="form-row-2">
+        <div class="space-xl"></div>
+      </div>
+    </section>
+
+    <!-- 07. CONTACT -->
+    <section id="contact" class="contact-section">
+      <div class="container">
+        <div class="space-xl"></div>
+        <p class="eyebrow" data-reveal>( 05 &mdash; Contact )</p>
+        <div class="space-md"></div>
+        <h2 class="contact-heading" data-reveal>Let&rsquo;s make<br />something worth<br />watching.</h2>
+        <div class="space-lg"></div>
+
+        <div class="contact-grid">
+          <div class="contact-info">
+            <div class="contact-info-row" data-reveal>
+              <span class="ci-label">Email</span>
+              <a href="mailto:hraj79505@gmail.com" class="ci-val">hraj79505@gmail.com</a>
+            </div>
+            <div class="contact-info-row" data-reveal>
+              <span class="ci-label">Instagram</span>
+              <a href="https://www.instagram.com/pix3lhaze" target="_blank" rel="noopener" class="ci-val">@pix3lhaze &#8599;</a>
+            </div>
+            <div class="contact-info-row" data-reveal>
+              <span class="ci-label">LinkedIn</span>
+              <a href="https://www.linkedin.com/in/himanshu-raj-pix3l/" target="_blank" rel="noopener" class="ci-val">himanshu-raj-pix3l &#8599;</a>
+            </div>
+            <div class="contact-info-row" data-reveal>
+              <span class="ci-label">Response</span>
+              <span class="ci-val">Within 24 hours &middot; India</span>
+            </div>
+          </div>
+
+          <form class="contact-form" id="contactForm" onsubmit="handleFormSubmit(event)">
+            <div class="form-row-2">
+              <div class="form-field">
+                <label for="contactName">Name</label>
+                <input type="text" id="contactName" name="from_name" placeholder="Your name" required />
+              </div>
+              <div class="form-field">
+                <label for="contactEmail">Email</label>
+                <input type="email" id="contactEmail" name="from_email" placeholder="you@example.com" required />
+              </div>
+            </div>
+            <div class="form-row-2">
+              <div class="form-field">
+                <label for="contactService">Service</label>
+                <select id="contactService" name="service">
+                  <option value="">Select a service...</option>
+                  <option value="Video Editing">Video Editing</option>
+                  <option value="Color Grading">Color Grading</option>
+                  <option value="Cinematography">Cinematography</option>
+                  <option value="Photography">Photography</option>
+                  <option value="Reels / Shorts">Reels / Shorts</option>
+                  <option value="Web Development">Web Development</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="contactBudget">Budget</label>
+                <select id="contactBudget" name="budget">
+                  <option value="">Select budget...</option>
+                  <option value="Under ₹5,000">Under &#8377;5,000</option>
+                  <option value="₹5,000 – ₹15,000">&#8377;5,000 &ndash; &#8377;15,000</option>
+                  <option value="₹15,000 – ₹50,000">&#8377;15,000 &ndash; &#8377;50,000</option>
+                  <option value="₹50,000+">&#8377;50,000+</option>
+                </select>
+              </div>
+            </div>
             <div class="form-field">
-              <label for="contactName">Name</label>
-              <input type="text" id="contactName" name="from_name" placeholder="Your name" required />
+              <label for="contactMessage">Project Brief</label>
+              <textarea id="contactMessage" name="message" rows="4" placeholder="Tell me about your project, timeline, and vision..." required></textarea>
             </div>
-            <div class="form-field">
-              <label for="contactEmail">Email</label>
-              <input type="email" id="contactEmail" name="from_email" placeholder="you@example.com" required />
-            </div>
-          </div>
-          <div class="form-row-2">
-            <div class="form-field">
-              <label for="contactService">Service</label>
-              <select id="contactService" name="service">
-                <option value="">Select a service...</option>
-                <option value="Video Editing">Video Editing</option>
-                <option value="Color Grading">Color Grading</option>
-                <option value="Cinematography">Cinematography</option>
-                <option value="Photography">Photography</option>
-                <option value="Reels / Shorts">Reels / Shorts</option>
-                <option value="Web Development">Web Development</option>
-                <option value="Other">Other</option>
-              </select>
-            </div>
-            <div class="form-field">
-              <label for="contactBudget">Budget</label>
-              <select id="contactBudget" name="budget">
-                <option value="">Select budget...</option>
-                <option value="Under ₹5,000">Under &#8377;5,000</option>
-                <option value="₹5,000 – ₹15,000">&#8377;5,000 &ndash; &#8377;15,000</option>
-                <option value="₹15,000 – ₹50,000">&#8377;15,000 &ndash; &#8377;50,000</option>
-                <option value="₹50,000+">&#8377;50,000+</option>
-              </select>
-            </div>
-          </div>
-          <div class="form-field">
-            <label for="contactMessage">Project Brief</label>
-            <textarea id="contactMessage" name="message" rows="4" placeholder="Tell me about your project, timeline, and vision..." required></textarea>
-          </div>
-          <button type="submit" id="submitBtn" class="btn-submit">
-            <span id="submitText">Send Message</span>
-            <i id="submitIcon" class="fas fa-arrow-right"></i>
-          </button>
-        </form>
-      </div>
+            <button type="submit" id="submitBtn" class="btn-submit">
+              <span id="submitText">Send Message</span>
+              <svg id="submitIcon" class="btn-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+              </svg>
+            </button>
+          </form>
+        </div>
 
-      <div class="space-xl"></div>
-    </div>
-  </section>
+        <div class="space-xl"></div>
+      </div>
+    </section>
+  </main>
 
   <!-- FOOTER -->
   <footer id="footer" class="footer">
@@ -617,14 +612,14 @@
     </div>
   </footer>
 
-  <!-- LIGHTBOX (Video & Photo) -->
+  <!-- LIGHTBOX (Video & Photo loaded on demand) -->
   <div class="lightbox" id="lightbox" aria-hidden="true">
     <div class="lightbox-top">
       <div class="lightbox-meta">
         <h3 id="lightboxTitle"></h3>
         <p id="lightboxDesc"></p>
       </div>
-      <button class="lightbox-close" id="lightboxClose" aria-label="Close lightbox">
+      <button class="lightbox-close" id="lightboxClose" type="button" aria-label="Close lightbox">
         <span>close</span>
         <span class="lx-x">&times;</span>
       </button>
@@ -632,10 +627,8 @@
     <div class="lightbox-stage" id="lightboxStage"></div>
   </div>
 
-  <!-- SCRIPTS -->
-  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-  <script src="script.js"></script>
+  <!-- SCRIPTS (deferred, zero animation library bloat) -->
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js" defer></script>
+  <script src="script.js" defer></script>
 </body>
 </html>

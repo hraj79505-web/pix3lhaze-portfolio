@@ -1,94 +1,114 @@
 /* ================================================
-   pix3lhaze — script.js
-   Award-winning editorial interactions + GSAP
+   pix3lhaze — script.js (Zero-bloat vanilla JS)
+   No GSAP, no Font Awesome, idle-free cursor
    ================================================ */
 
 'use strict';
 
-if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
-  gsap.registerPlugin(ScrollTrigger);
-}
+const ICON_ARROW   = '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>';
+const ICON_SPINNER = '<path d="M21 12a9 9 0 1 1-6.219-8.56"/>';
+const ICON_CHECK   = '<path d="M20 6 9 17l-5-5"/>';
+const ICON_ALERT   = '<path d="M12 9v4"/><path d="M12 17h.01"/><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/>';
 
-/* ── 1. PRELOADER ── */
-(function initLoader() {
-  const loader = document.getElementById('loader');
-  const numEl  = document.getElementById('loaderNum');
-  const bar    = document.getElementById('loaderBar');
+const EMAILJS_SERVICE_ID  = 'service_sxvrwj6';
+const EMAILJS_TEMPLATE_ID = 'template_jqujmll';
+const EMAILJS_PUBLIC_KEY  = '5ipBI6nAKDHFqSDGo';
 
-  if (!loader) {
-    initSite();
-    return;
+document.addEventListener('DOMContentLoaded', () => {
+  if (typeof emailjs !== 'undefined') {
+    emailjs.init(EMAILJS_PUBLIC_KEY);
   }
-
-  if (sessionStorage.getItem('pix3l:loader-v2') === '1') {
-    loader.style.display = 'none';
-    initSite();
-    return;
-  }
-
-  let count = 0;
-  const timer = setInterval(() => {
-    count += Math.floor(Math.random() * 5) + 2;
-    if (count >= 100) count = 100;
-    if (numEl) numEl.textContent = String(count).padStart(3, '0');
-    if (bar) bar.style.width = count + '%';
-
-    if (count >= 100) {
-      clearInterval(timer);
-      setTimeout(revealSite, 240);
-    }
-  }, 18);
-
-  function revealSite() {
-    sessionStorage.setItem('pix3l:loader-v2', '1');
-    if (typeof gsap !== 'undefined') {
-      gsap.to(loader, {
-        yPercent: -100,
-        duration: 0.95,
-        ease: 'power3.inOut',
-        onComplete: () => {
-          loader.style.display = 'none';
-          initSite();
-        }
-      });
-    } else {
-      loader.style.display = 'none';
-      initSite();
-    }
-  }
-})();
-
-/* ── 2. SITE INIT ── */
-function initSite() {
-  fitHeroBrand();
-  animateHero();
+  initLoader();
+  initHeroVideoGuard();
+  initNavScroll();
   initScrollReveals();
-  initWorksLetters();
   initCustomCursor();
   initMenu();
   initWorkFilters();
+  initKeyboardActivators();
   initLightbox();
   initSmoothScroll();
-  window.addEventListener('resize', fitHeroBrand);
-}
+  fitHeroBrand();
+  window.addEventListener('resize', fitHeroBrand, { passive: true });
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(fitHeroBrand);
+  }
+});
 
-/* ── 3. HERO ANIMATION ── */
-function animateHero() {
-  if (typeof gsap === 'undefined') {
-    document.querySelectorAll('.hero-kicker, .hero-tag-line, .hero-cta-wrap .btn-pill, .hero-location, .hero-socials')
-      .forEach(el => { el.style.transform = 'translateY(0)'; });
-    const brand = document.getElementById('heroBrand');
-    if (brand) { brand.style.opacity = '1'; brand.style.transform = 'translateY(0)'; }
+/* ── 1. SNAPPY PRELOADER (~450ms, once per session) ── */
+function initLoader() {
+  const loader = document.getElementById('loader');
+  const numEl  = document.getElementById('loaderNum');
+  const bar    = document.getElementById('loaderBar');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const finish = () => {
+    document.body.classList.add('is-ready');
+    if (loader) {
+      loader.classList.add('is-done');
+      setTimeout(() => { loader.style.display = 'none'; }, 700);
+    }
+  };
+
+  if (!loader || reduced || sessionStorage.getItem('pix3l:loader-v3') === '1') {
+    if (loader) loader.style.display = 'none';
+    document.body.classList.add('is-ready');
     return;
   }
 
-  const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-  tl.from('#nav', { y: -18, opacity: 0, duration: 0.75 }, 0);
-  tl.to('#heroBrand', { y: 0, opacity: 0.95, duration: 1.1 }, 0.08);
-  tl.to('.hero-kicker', { y: '0%', duration: 0.85 }, 0.18);
-  tl.to('.hero-tag-line', { y: '0%', duration: 0.95, stagger: 0.1 }, 0.25);
-  tl.to('.hero-cta-wrap .btn-pill', { y: '0%', duration: 0.85 }, 0.45);
-  tl.to('.hero-location, .hero-socials', { y: '0%', duration: 0.8, stagger: 0.08 }, 0.45);
+  sessionStorage.setItem('pix3l:loader-v3', '1');
+  const start = performance.now();
+  const duration = 480;
+
+  function step(now) {
+    const p = Math.min(1, (now - start) / duration);
+    const pct = Math.round(p * 100);
+    if (numEl) numEl.textContent = String(pct).padStart(3, '0');
+    if (bar) bar.style.transform = 'scaleX(' + p + ')';
+    if (p < 1) {
+      requestAnimationFrame(step);
+    } else {
+      setTimeout(finish, 80);
+    }
+  }
+  requestAnimationFrame(step);
+}
+
+/* ── 2. HERO VIDEO: pause off-screen, respect Data Saver / Reduced Motion ── */
+function initHeroVideoGuard() {
+  const video = document.getElementById('heroVideo');
+  if (!video) return;
+
+  const reduced  = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const saveData = navigator.connection && navigator.connection.saveData;
+
+  if (reduced || saveData) {
+    video.pause();
+    video.removeAttribute('autoplay');
+    video.preload = 'none';
+    return;
+  }
+
+  if (!('IntersectionObserver' in window)) return;
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        video.play().catch(() => {});
+      } else {
+        video.pause();
+      }
+    });
+  }, { threshold: 0.05 });
+  io.observe(video);
+}
+
+/* ── 3. NAV SOLID ON SCROLL ── */
+function initNavScroll() {
+  const nav = document.getElementById('nav');
+  if (!nav) return;
+  const onScroll = () => nav.classList.toggle('is-scrolled', window.scrollY > 40);
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
 }
 
 /* ── 4. FIT HERO BRAND TO VIEWPORT ── */
@@ -96,83 +116,76 @@ function fitHeroBrand() {
   const el = document.getElementById('heroBrand');
   if (!el || !el.parentElement) return;
   el.style.fontSize = '19vw';
-  const vw = window.innerWidth;
   const pad = parseFloat(getComputedStyle(el).paddingLeft) * 2;
-  const target = vw - pad;
+  const target = window.innerWidth - pad;
   if (el.scrollWidth > 0) {
     const current = parseFloat(getComputedStyle(el).fontSize);
     el.style.fontSize = ((target / el.scrollWidth) * current) + 'px';
   }
 }
 
-/* ── 5. SCROLL REVEALS ── */
+/* ── 5. NATIVE SCROLL REVEALS (single IntersectionObserver) ── */
 function initScrollReveals() {
-  const els = document.querySelectorAll('[data-reveal]');
-  if (typeof ScrollTrigger === 'undefined') {
-    els.forEach(el => el.classList.add('is-visible'));
+  const targets = document.querySelectorAll('[data-reveal], #worksWordRow');
+  if (!('IntersectionObserver' in window)) {
+    targets.forEach(el => el.classList.add('is-visible'));
     return;
   }
-  els.forEach(el => {
-    ScrollTrigger.create({
-      trigger: el,
-      start: 'top 88%',
-      once: true,
-      onEnter: () => el.classList.add('is-visible')
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible');
+        io.unobserve(entry.target);
+      }
     });
-  });
+  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
+
+  targets.forEach(el => io.observe(el));
 }
 
-/* ── 6. WORKS LETTERS CASCADE ── */
-function initWorksLetters() {
-  const letters = document.querySelectorAll('.wl-inner');
-  if (!letters.length) return;
-  if (typeof ScrollTrigger === 'undefined' || typeof gsap === 'undefined') {
-    letters.forEach(l => { l.style.transform = 'translateY(0)'; });
-    return;
-  }
-  ScrollTrigger.create({
-    trigger: '.works-word-row',
-    start: 'top 82%',
-    once: true,
-    onEnter: () => {
-      gsap.to(letters, { y: '0%', duration: 0.95, ease: 'power3.out', stagger: 0.055 });
-    }
-  });
-}
-
-/* ── 7. CUSTOM CURSOR ── */
+/* ── 6. CUSTOM CURSOR (stops rAF loop when idle) ── */
 function initCustomCursor() {
-  if (window.matchMedia('(hover: none), (pointer: coarse)').matches) return;
-
+  if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
   const dot  = document.getElementById('cursorDot');
   const ring = document.getElementById('cursorRing');
   const text = document.getElementById('cursorText');
   if (!dot || !ring) return;
 
-  let mx = window.innerWidth / 2;
-  let my = window.innerHeight / 2;
-  let rx = mx;
-  let ry = my;
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  let rafId = null;
+  let active = false;
 
-  document.addEventListener('mousemove', e => {
-    mx = e.clientX;
-    my = e.clientY;
-  });
-
-  const tick = () => {
-    rx += (mx - rx) * 0.14;
-    ry += (my - ry) * 0.14;
-    dot.style.left  = mx + 'px';
-    dot.style.top   = my + 'px';
-    ring.style.left = rx + 'px';
-    ring.style.top  = ry + 'px';
+  const animate = () => {
+    rx += (mx - rx) * 0.18;
+    ry += (my - ry) * 0.18;
+    ring.style.transform = 'translate3d(' + rx + 'px,' + ry + 'px,0)';
+    if (Math.abs(mx - rx) > 0.1 || Math.abs(my - ry) > 0.1) {
+      rafId = requestAnimationFrame(animate);
+    } else {
+      ring.style.transform = 'translate3d(' + mx + 'px,' + my + 'px,0)';
+      rafId = null;
+    }
   };
 
-  if (typeof gsap !== 'undefined') {
-    gsap.ticker.add(tick);
-  } else {
-    (function loop() { tick(); requestAnimationFrame(loop); })();
-  }
+  window.addEventListener('mousemove', e => {
+    mx = e.clientX;
+    my = e.clientY;
+    dot.style.transform = 'translate3d(' + mx + 'px,' + my + 'px,0)';
+    if (!active) {
+      active = true;
+      rx = mx;
+      ry = my;
+      dot.classList.add('is-active');
+      ring.classList.add('is-active');
+    }
+    if (!rafId) rafId = requestAnimationFrame(animate);
+  }, { passive: true });
+
+  document.addEventListener('mouseleave', () => {
+    active = false;
+    dot.classList.remove('is-active');
+    ring.classList.remove('is-active');
+  });
 
   document.querySelectorAll('a, button, .srv-row, .tool-chip').forEach(el => {
     el.addEventListener('mouseenter', () => ring.classList.add('is-hovering'));
@@ -191,7 +204,7 @@ function initCustomCursor() {
   });
 }
 
-/* ── 8. FULLSCREEN MENU ── */
+/* ── 7. FULLSCREEN MENU ── */
 function initMenu() {
   const trigger = document.getElementById('menuTrigger');
   const overlay = document.getElementById('menuOverlay');
@@ -202,13 +215,7 @@ function initMenu() {
     overlay.classList.add('is-open');
     overlay.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
-    if (typeof gsap !== 'undefined') {
-      gsap.from('.menu-nav-link', {
-        y: 36, opacity: 0, duration: 0.55, stagger: 0.06, ease: 'power3.out', delay: 0.08
-      });
-    }
   };
-
   const closeMenu = () => {
     overlay.classList.remove('is-open');
     overlay.setAttribute('aria-hidden', 'true');
@@ -227,7 +234,7 @@ function initMenu() {
       setTimeout(() => {
         const target = document.querySelector(href);
         if (target) target.scrollIntoView({ behavior: 'smooth' });
-      }, 360);
+      }, 280);
     });
   });
 
@@ -236,7 +243,7 @@ function initMenu() {
   });
 }
 
-/* ── 9. WORKS CATEGORY FILTER ── */
+/* ── 8. WORKS FILTER ── */
 function initWorkFilters() {
   const btns  = document.querySelectorAll('.w-filter');
   const items = document.querySelectorAll('.work-item');
@@ -248,15 +255,25 @@ function initWorkFilters() {
       btn.classList.add('active');
       const filter = btn.dataset.filter;
       items.forEach(item => {
-        const match = filter === 'all' || item.dataset.category === filter;
-        item.classList.toggle('is-hidden', !match);
+        item.classList.toggle('is-hidden', filter !== 'all' && item.dataset.category !== filter);
       });
-      if (typeof ScrollTrigger !== 'undefined') ScrollTrigger.refresh();
     });
   });
 }
 
-/* ── 10. LIGHTBOX (Video & Photo) ── */
+/* ── 9. KEYBOARD SUPPORT FOR INTERACTIVE CARDS ── */
+function initKeyboardActivators() {
+  document.querySelectorAll('[role="button"][tabindex="0"]').forEach(el => {
+    el.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        el.click();
+      }
+    });
+  });
+}
+
+/* ── 10. LIGHTBOX (loads full video/image on demand) ── */
 function initLightbox() {
   const lb    = document.getElementById('lightbox');
   const close = document.getElementById('lightboxClose');
@@ -276,8 +293,10 @@ window.openLightbox = function(title, desc, src, type) {
   const stage   = document.getElementById('lightboxStage');
   const titleEl = document.getElementById('lightboxTitle');
   const descEl  = document.getElementById('lightboxDesc');
+  const heroVid = document.getElementById('heroVideo');
   if (!lb || !stage) return;
 
+  if (heroVid) heroVid.pause();
   if (titleEl) titleEl.textContent = title || '';
   if (descEl)  descEl.textContent  = desc || '';
   stage.innerHTML = '';
@@ -303,15 +322,21 @@ window.openLightbox = function(title, desc, src, type) {
 };
 
 window.closeLightbox = function() {
-  const lb    = document.getElementById('lightbox');
-  const stage = document.getElementById('lightboxStage');
+  const lb      = document.getElementById('lightbox');
+  const stage   = document.getElementById('lightboxStage');
+  const heroVid = document.getElementById('heroVideo');
   if (!lb) return;
 
   lb.classList.remove('is-open');
   lb.setAttribute('aria-hidden', 'true');
   document.body.classList.remove('has-lightbox');
   document.body.style.overflow = '';
-  if (stage) setTimeout(() => { stage.innerHTML = ''; }, 300);
+  if (stage) setTimeout(() => { stage.innerHTML = ''; }, 240);
+  const saveData = navigator.connection && navigator.connection.saveData;
+  if (heroVid && !saveData && window.scrollY < window.innerHeight &&
+      !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    heroVid.play().catch(() => {});
+  }
 };
 
 /* ── 11. SERVICE CLICK -> PREFILL CONTACT ── */
@@ -323,14 +348,6 @@ window.selectService = function(serviceName) {
 };
 
 /* ── 12. CONTACT FORM (EmailJS) ── */
-const EMAILJS_SERVICE_ID  = 'service_sxvrwj6';
-const EMAILJS_TEMPLATE_ID = 'template_jqujmll';
-const EMAILJS_PUBLIC_KEY  = '5ipBI6nAKDHFqSDGo';
-
-if (typeof emailjs !== 'undefined') {
-  emailjs.init(EMAILJS_PUBLIC_KEY);
-}
-
 window.handleFormSubmit = async (e) => {
   e.preventDefault();
   const btn  = document.getElementById('submitBtn');
@@ -339,37 +356,43 @@ window.handleFormSubmit = async (e) => {
   const form = document.getElementById('contactForm');
   if (!btn || !form) return;
 
+  const setIcon = (paths, spin) => {
+    if (!ico) return;
+    ico.innerHTML = paths;
+    ico.classList.toggle('is-spinning', !!spin);
+  };
+
   btn.disabled = true;
   if (txt) txt.textContent = 'Sending...';
-  if (ico) ico.className = 'fas fa-spinner fa-spin';
+  setIcon(ICON_SPINNER, true);
 
   try {
     await emailjs.sendForm(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, form, EMAILJS_PUBLIC_KEY);
     if (txt) txt.textContent = 'Message Sent';
-    if (ico) ico.className = 'fas fa-check';
+    setIcon(ICON_CHECK, false);
     btn.style.background = 'var(--text)';
     btn.style.color = 'var(--bg)';
     form.reset();
     setTimeout(() => {
       btn.disabled = false;
       if (txt) txt.textContent = 'Send Message';
-      if (ico) ico.className = 'fas fa-arrow-right';
+      setIcon(ICON_ARROW, false);
       btn.style.background = '';
       btn.style.color = '';
     }, 4000);
   } catch (err) {
     console.error('EmailJS error:', err);
     if (txt) txt.textContent = 'Failed — try again';
-    if (ico) ico.className = 'fas fa-triangle-exclamation';
+    setIcon(ICON_ALERT, false);
     setTimeout(() => {
       btn.disabled = false;
       if (txt) txt.textContent = 'Send Message';
-      if (ico) ico.className = 'fas fa-arrow-right';
+      setIcon(ICON_ARROW, false);
     }, 4000);
   }
 };
 
-/* ── 13. SMOOTH SCROLL ── */
+/* ── 13. SMOOTH ANCHOR SCROLL ── */
 function initSmoothScroll() {
   document.querySelectorAll('a[href^="#"]:not([data-menu-link])').forEach(a => {
     a.addEventListener('click', e => {
