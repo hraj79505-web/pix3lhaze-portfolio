@@ -365,6 +365,23 @@ body.has-lightbox .cursor-ring { opacity: 0 !important; }
 .nav-quick a:hover,
 .nav-quick a.is-active { color: var(--fg); }
 .nav-quick a.is-active::after { transform: scaleX(1); }
+.nav-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.sound-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-pill);
+  color: var(--fg);
+  transition: color var(--dur-fast), background var(--dur-fast);
+}
+.sound-toggle:hover { color: var(--accent); background: rgba(242, 239, 233, 0.05); }
+.sound-toggle.is-muted { color: var(--fg-dim); }
 .menu-trigger, .menu-close {
   display: inline-flex;
   align-items: center;

@@ -16,6 +16,7 @@ document.addEventListener('DOMContentLoaded', () => {
     emailjs.init(EMAILJS_PUBLIC_KEY);
   }
   initLoader();
+  initSound();
   initTypographicHero();
   initScrollChoreography();
   initScrollReveals();
@@ -84,6 +85,8 @@ function initTypographicHero() {
     hero.style.setProperty('--gy', (e.clientY - r.top).toFixed(0) + 'px');
   }, { passive: true });
 
+  let lastChar = null;
+
   const applyWave = (clientX) => {
     const spread = window.innerWidth < 640 ? 90 : 170;
     let closest = null;
@@ -107,10 +110,17 @@ function initTypographicHero() {
 
     if (closest && closestDist < spread * 0.55) {
       closest.classList.add('is-active');
+      if (closest !== lastChar) {
+        lastChar = closest;
+        playTouchSound('tick');
+      }
+    } else {
+      lastChar = null;
     }
   };
 
   const resetWave = () => {
+    lastChar = null;
     chars.forEach(ch => {
       ch.style.transform = '';
       ch.classList.remove('is-active');
@@ -600,15 +610,110 @@ window.handleFormSubmit = async (e) => {
   }
 };
 
-// touch highlight for headings on mobile
+// subtle Web Audio touch feedback
+const ICON_SOUND_ON  = '<path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>';
+const ICON_SOUND_OFF = '<path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/>';
+
+let audioCtx = null;
+let soundEnabled = true;
+let lastSoundAt = 0;
+
+function getAudioCtx() {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return null;
+  if (!audioCtx) audioCtx = new AC();
+  if (audioCtx.state === 'suspended') {
+    audioCtx.resume().catch(() => {});
+  }
+  return audioCtx;
+}
+
+function playTouchSound(kind) {
+  if (!soundEnabled) return;
+  const nowMs = performance.now();
+  const minGap = kind === 'tick' ? 36 : 60;
+  if (nowMs - lastSoundAt < minGap) return;
+  lastSoundAt = nowMs;
+
+  const ctx = getAudioCtx();
+  if (!ctx || ctx.state !== 'running') return;
+
+  const t = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+
+  if (kind === 'tick') {
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(760, t);
+    osc.frequency.exponentialRampToValueAtTime(410, t + 0.028);
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.linearRampToValueAtTime(0.032, t + 0.004);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.03);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.034);
+  } else {
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(260, t);
+    osc.frequency.exponentialRampToValueAtTime(105, t + 0.042);
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.linearRampToValueAtTime(0.05, t + 0.005);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.048);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.052);
+  }
+}
+
+function initSound() {
+  const toggle = document.getElementById('soundToggle');
+  const icon   = document.getElementById('soundIcon');
+  soundEnabled = localStorage.getItem('pix3l_sound') !== 'off';
+
+  const syncUI = () => {
+    if (!toggle) return;
+    toggle.setAttribute('aria-pressed', soundEnabled ? 'true' : 'false');
+    toggle.classList.toggle('is-muted', !soundEnabled);
+    if (icon) icon.innerHTML = soundEnabled ? ICON_SOUND_ON : ICON_SOUND_OFF;
+  };
+  syncUI();
+
+  if (toggle) {
+    toggle.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      localStorage.setItem('pix3l_sound', soundEnabled ? 'on' : 'off');
+      syncUI();
+      if (soundEnabled) {
+        getAudioCtx();
+        playTouchSound('tap');
+      }
+    });
+  }
+
+  const unlock = () => { if (soundEnabled) getAudioCtx(); };
+  window.addEventListener('pointerdown', unlock, { once: true, passive: true });
+  window.addEventListener('keydown', unlock, { once: true, passive: true });
+}
+
+// touch and hover highlight + sound for headings & controls
 function initHeadingTouch() {
   const selector = '.hero-lead, .section-title, .contact-title, .client-quote, .nav-logo, .footer-logo, .work-card, .srv-row, .menu-nav-link, .lightbox-meta h3';
   const clear = el => setTimeout(() => el.classList.remove('is-touched'), 280);
 
+  let lastHoverEl = null;
+
   document.addEventListener('touchstart', e => {
     const el = e.target.closest(selector);
-    if (!el) return;
-    el.classList.add('is-touched');
+    if (el) {
+      el.classList.add('is-touched');
+      playTouchSound('tap');
+      return;
+    }
+    if (e.target.closest('button, a, .filter-btn, .tool-item')) {
+      playTouchSound('tap');
+    }
   }, { passive: true });
 
   document.addEventListener('touchend', e => {
@@ -620,6 +725,25 @@ function initHeadingTouch() {
     const el = e.target.closest(selector);
     if (el) clear(el);
   }, { passive: true });
+
+  document.addEventListener('pointerover', e => {
+    if (e.pointerType !== 'mouse') return;
+    const el = e.target.closest(selector + ', .filter-btn, .btn-ghost, .btn-submit, .menu-trigger, .menu-close, .lightbox-close');
+    if (el && el !== lastHoverEl) {
+      lastHoverEl = el;
+      playTouchSound('tap');
+    } else if (!el) {
+      lastHoverEl = null;
+    }
+  }, { passive: true });
+
+  document.addEventListener('click', e => {
+    if (e.target.closest('#soundToggle')) return;
+    if (e.target.closest('a, button, .work-trigger, .srv-row')) {
+      getAudioCtx();
+      playTouchSound('tap');
+    }
+  });
 }
 
 // smooth anchor scroll
