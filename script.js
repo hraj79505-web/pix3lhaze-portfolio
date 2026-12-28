@@ -24,6 +24,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initMenu();
   initWorkFilters();
   initLightbox();
+  initHeadingTouch();
   initFormValidation();
   initSmoothScroll();
   fitHeroBrand();
@@ -598,6 +599,28 @@ window.handleFormSubmit = async (e) => {
     }, 3500);
   }
 };
+
+// touch highlight for headings on mobile
+function initHeadingTouch() {
+  const selector = '.hero-lead, .section-title, .contact-title, .client-quote, .nav-logo, .footer-logo, .work-card, .srv-row, .menu-nav-link, .lightbox-meta h3';
+  const clear = el => setTimeout(() => el.classList.remove('is-touched'), 280);
+
+  document.addEventListener('touchstart', e => {
+    const el = e.target.closest(selector);
+    if (!el) return;
+    el.classList.add('is-touched');
+  }, { passive: true });
+
+  document.addEventListener('touchend', e => {
+    const el = e.target.closest(selector);
+    if (el) clear(el);
+  }, { passive: true });
+
+  document.addEventListener('touchcancel', e => {
+    const el = e.target.closest(selector);
+    if (el) clear(el);
+  }, { passive: true });
+}
 
 // smooth anchor scroll
 function initSmoothScroll() {

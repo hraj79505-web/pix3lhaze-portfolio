@@ -153,6 +153,7 @@ img, video { max-width: 100%; display: block; }
   letter-spacing: -0.035em;
   line-height: 1.04;
   text-wrap: balance;
+  transition: color var(--dur-fast);
 }
 .section-note {
   font-size: 14px;
@@ -555,6 +556,7 @@ body.is-ready .hero-lead { transform: translateY(0); transition-delay: 0.1s; }
   line-height: 1.06;
   max-inline-size: 20ch;
   text-wrap: balance;
+  transition: color var(--dur-fast);
 }
 
 .hero-foot {
@@ -901,6 +903,7 @@ body.is-ready .hero-brand { opacity: 1; transform: translateY(0); }
   border-left: 2px solid var(--accent);
   margin-bottom: var(--space-4);
   text-wrap: pretty;
+  transition: color var(--dur-fast);
 }
 .client-author {
   display: flex;
@@ -954,6 +957,7 @@ body.is-ready .hero-brand { opacity: 1; transform: translateY(0); }
   max-inline-size: 16ch;
   text-wrap: balance;
   margin-bottom: clamp(32px, 5vw, 56px);
+  transition: color var(--dur-fast);
 }
 .contact-grid {
   display: grid;
@@ -1171,6 +1175,23 @@ body.is-ready .hero-brand { opacity: 1; transform: translateY(0); }
   max-height: 78dvh;
   border-radius: var(--radius-sm);
   object-fit: contain;
+}
+
+.nav-logo:hover, .nav-logo:active, .nav-logo.is-touched,
+.footer-logo:hover, .footer-logo:active, .footer-logo.is-touched,
+.hero-lead:hover, .hero-lead:active, .hero-lead.is-touched,
+.section-title:hover, .section-title:active, .section-title.is-touched,
+.contact-title:hover, .contact-title:active, .contact-title.is-touched,
+.client-quote:hover, .client-quote:active, .client-quote.is-touched,
+.lightbox-meta h3:hover, .lightbox-meta h3:active, .lightbox-meta h3.is-touched,
+.work-trigger:active .work-title, .work-card.is-touched .work-title,
+.srv-row:active .srv-title, .srv-row.is-touched .srv-title,
+.srv-row:active .srv-action, .srv-row.is-touched .srv-action,
+.menu-nav-link:active, .menu-nav-link.is-touched {
+  color: var(--accent);
+}
+.nav-logo, .footer-logo, .lightbox-meta h3 {
+  transition: color var(--dur-fast);
 }
 
 /* reveal */
