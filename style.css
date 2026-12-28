@@ -218,22 +218,6 @@ body.has-lightbox .cursor-ring { opacity: 0 !important; }
   letter-spacing: -0.04em;
 }
 .nav-logo span { color: var(--accent); }
-.nav-center { display: flex; align-items: center; }
-.nav-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: rgba(240, 237, 232, 0.8);
-}
-.status-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #4ade80;
-}
 .menu-trigger, .menu-close {
   display: flex;
   align-items: center;
@@ -1133,7 +1117,6 @@ body.is-ready .hero-brand { opacity: 1; transform: translateY(0); }
 /* ── Phone (320px–720px) ── */
 @media (max-width: 720px) {
   .nav { background: #070707; border-bottom-color: var(--border); }
-  .nav-center { display: none; }
 
   .hero { padding-top: 62px; }
   .hero-guides { grid-template-columns: repeat(2, 1fr); }
