@@ -456,28 +456,40 @@
     <!-- Contact -->
     <section id="contact" class="section contact">
       <div class="container">
-        <p class="eyebrow" data-reveal>05 / Contact</p>
-        <h2 class="contact-title" data-reveal>Let&rsquo;s make something worth watching.</h2>
-
-        <div class="contact-grid">
-          <div class="contact-info">
-            <div class="info-row" data-reveal>
-              <span class="meta">Email</span>
-              <a href="mailto:hraj79505@gmail.com">hraj79505@gmail.com</a>
-            </div>
-            <div class="info-row" data-reveal>
-              <span class="meta">Instagram</span>
-              <a href="https://www.instagram.com/pix3lhaze" target="_blank" rel="noopener">@pix3lhaze &#8599;</a>
-            </div>
-            <div class="info-row" data-reveal>
-              <span class="meta">LinkedIn</span>
-              <a href="https://www.linkedin.com/in/himanshu-raj-pix3l/" target="_blank" rel="noopener">himanshu-raj-pix3l &#8599;</a>
-            </div>
-            <div class="info-row" data-reveal>
-              <span class="meta">Response</span>
-              <span>Within 24 hours &middot; India</span>
-            </div>
+        <div class="section-head">
+          <div>
+            <p class="eyebrow" data-reveal>05 / Contact</p>
+            <h2 class="contact-title" data-reveal>Start a conversation.</h2>
           </div>
+          <p class="meta contact-meta-badge" data-reveal>Replies within 24h &middot; India</p>
+        </div>
+
+        <div class="contact-panel" data-reveal>
+          <aside class="contact-rail" aria-label="Direct contact">
+            <div class="rail-item">
+              <span class="meta">Email</span>
+              <div class="rail-email">
+                <a href="mailto:hraj79505@gmail.com">hraj79505@gmail.com</a>
+                <button type="button" class="copy-btn" id="copyEmailBtn" aria-label="Copy email address">Copy</button>
+              </div>
+            </div>
+            <div class="rail-item">
+              <span class="meta">Instagram</span>
+              <a class="rail-link" href="https://www.instagram.com/pix3lhaze" target="_blank" rel="noopener">
+                <span>@pix3lhaze</span><span aria-hidden="true">&#8599;</span>
+              </a>
+            </div>
+            <div class="rail-item">
+              <span class="meta">LinkedIn</span>
+              <a class="rail-link" href="https://www.linkedin.com/in/himanshu-raj-pix3l/" target="_blank" rel="noopener">
+                <span>himanshu-raj-pix3l</span><span aria-hidden="true">&#8599;</span>
+              </a>
+            </div>
+            <div class="rail-item rail-note">
+              <span class="meta">Location</span>
+              <p>Based in India. Open to remote edits, websites, and on-location shoots.</p>
+            </div>
+          </aside>
 
           <form class="contact-form" id="contactForm" onsubmit="handleFormSubmit(event)" novalidate>
             <div class="form-row-2">
@@ -492,41 +504,61 @@
                 <p class="field-error" id="err-email" role="alert"></p>
               </div>
             </div>
-            <div class="form-row-2">
-              <div class="form-field">
-                <label for="contactService">Service</label>
-                <select id="contactService" name="service">
-                  <option value="">Select a service...</option>
-                  <option value="Video Editing">Video Editing</option>
-                  <option value="Color Grading">Color Grading</option>
-                  <option value="Cinematography">Cinematography</option>
-                  <option value="Photography">Photography</option>
-                  <option value="Reels / Shorts">Reels / Shorts</option>
-                  <option value="Web Development">Web Development</option>
-                  <option value="Other">Other</option>
-                </select>
-              </div>
-              <div class="form-field">
-                <label for="contactBudget">Budget</label>
-                <select id="contactBudget" name="budget">
-                  <option value="">Select budget...</option>
-                  <option value="Under ₹5,000">Under &#8377;5,000</option>
-                  <option value="₹5,000 – ₹15,000">&#8377;5,000 &ndash; &#8377;15,000</option>
-                  <option value="₹15,000 – ₹50,000">&#8377;15,000 &ndash; &#8377;50,000</option>
-                  <option value="₹50,000+">&#8377;50,000+</option>
-                </select>
+
+            <div class="form-field">
+              <span class="field-label" id="lbl-service">Service</span>
+              <select id="contactService" name="service" class="sr-only-select" tabindex="-1" aria-hidden="true">
+                <option value="">Select a service...</option>
+                <option value="Video Editing">Video Editing</option>
+                <option value="Color Grading">Color Grading</option>
+                <option value="Cinematography">Cinematography</option>
+                <option value="Photography">Photography</option>
+                <option value="Reels / Shorts">Reels / Shorts</option>
+                <option value="Web Development">Web Development</option>
+                <option value="Other">Other</option>
+              </select>
+              <div class="choice-pills" data-sync="contactService" role="group" aria-labelledby="lbl-service">
+                <button type="button" class="choice-pill" data-value="Video Editing" aria-pressed="false">Video Editing</button>
+                <button type="button" class="choice-pill" data-value="Color Grading" aria-pressed="false">Color Grading</button>
+                <button type="button" class="choice-pill" data-value="Cinematography" aria-pressed="false">Cinematography</button>
+                <button type="button" class="choice-pill" data-value="Photography" aria-pressed="false">Photography</button>
+                <button type="button" class="choice-pill" data-value="Reels / Shorts" aria-pressed="false">Reels / Shorts</button>
+                <button type="button" class="choice-pill" data-value="Web Development" aria-pressed="false">Web Development</button>
+                <button type="button" class="choice-pill" data-value="Other" aria-pressed="false">Other</button>
               </div>
             </div>
+
+            <div class="form-field">
+              <span class="field-label" id="lbl-budget">Budget</span>
+              <select id="contactBudget" name="budget" class="sr-only-select" tabindex="-1" aria-hidden="true">
+                <option value="">Select budget...</option>
+                <option value="Under ₹5,000">Under &#8377;5,000</option>
+                <option value="₹5,000 – ₹15,000">&#8377;5,000 &ndash; &#8377;15,000</option>
+                <option value="₹15,000 – ₹50,000">&#8377;15,000 &ndash; &#8377;50,000</option>
+                <option value="₹50,000+">&#8377;50,000+</option>
+              </select>
+              <div class="choice-pills" data-sync="contactBudget" role="group" aria-labelledby="lbl-budget">
+                <button type="button" class="choice-pill" data-value="Under ₹5,000" aria-pressed="false">Under &#8377;5,000</button>
+                <button type="button" class="choice-pill" data-value="₹5,000 – ₹15,000" aria-pressed="false">&#8377;5,000 &ndash; &#8377;15,000</button>
+                <button type="button" class="choice-pill" data-value="₹15,000 – ₹50,000" aria-pressed="false">&#8377;15,000 &ndash; &#8377;50,000</button>
+                <button type="button" class="choice-pill" data-value="₹50,000+" aria-pressed="false">&#8377;50,000+</button>
+              </div>
+            </div>
+
             <div class="form-field">
               <label for="contactMessage">Project Brief</label>
               <textarea id="contactMessage" name="message" rows="4" placeholder="Tell me about your project, timeline, and vision..." required aria-describedby="err-message"></textarea>
               <p class="field-error" id="err-message" role="alert"></p>
             </div>
+
             <div class="form-actions">
               <button type="submit" id="submitBtn" class="btn-submit">
                 <span id="submitText">Send Message</span>
-                <svg id="submitIcon" class="btn-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+                <svg id="submitIcon" class="btn-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09Z"/>
+                  <path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2Z"/>
+                  <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/>
+                  <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/>
                 </svg>
               </button>
               <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>

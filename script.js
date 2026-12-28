@@ -2,7 +2,7 @@
 
 'use strict';
 
-const ICON_ARROW   = '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>';
+const ICON_ROCKET  = '<path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09Z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2Z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/>';
 const ICON_SPINNER = '<path d="M21 12a9 9 0 1 1-6.219-8.56"/>';
 const ICON_CHECK   = '<path d="M20 6 9 17l-5-5"/>';
 const ICON_ALERT   = '<path d="M12 9v4"/><path d="M12 17h.01"/><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/>';
@@ -26,6 +26,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initWorkFilters();
   initLightbox();
   initHeadingTouch();
+  initContactControls();
   initFormValidation();
   initSmoothScroll();
   fitHeroBrand();
@@ -488,12 +489,142 @@ window.closeLightbox = function() {
   }
 };
 
+// sync service pill selectors and copy email button
+function syncChoicePills(selectId, value) {
+  const group = document.querySelector('.choice-pills[data-sync="' + selectId + '"]');
+  if (!group) return;
+  group.querySelectorAll('.choice-pill').forEach(btn => {
+    const active = btn.dataset.value === value && value !== '';
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+  });
+}
+
+function initContactControls() {
+  document.querySelectorAll('.choice-pills[data-sync]').forEach(group => {
+    const select = document.getElementById(group.dataset.sync);
+    if (!select) return;
+    group.querySelectorAll('.choice-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const next = select.value === btn.dataset.value ? '' : btn.dataset.value;
+        select.value = next;
+        syncChoicePills(group.dataset.sync, next);
+      });
+    });
+  });
+
+  const copyBtn = document.getElementById('copyEmailBtn');
+  if (copyBtn) {
+    copyBtn.addEventListener('click', () => {
+      const email = 'hraj79505@gmail.com';
+      const showCopied = () => {
+        copyBtn.textContent = 'Copied';
+        copyBtn.classList.add('is-copied');
+        setTimeout(() => {
+          copyBtn.textContent = 'Copy';
+          copyBtn.classList.remove('is-copied');
+        }, 1800);
+      };
+      const fallbackCopy = () => {
+        const tmp = document.createElement('textarea');
+        tmp.value = email;
+        tmp.setAttribute('readonly', '');
+        tmp.style.position = 'fixed';
+        tmp.style.opacity = '0';
+        document.body.appendChild(tmp);
+        tmp.select();
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch (_) {}
+        tmp.remove();
+        if (ok) {
+          showCopied();
+        } else {
+          copyBtn.textContent = 'Failed';
+          setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1800);
+        }
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(email).then(showCopied).catch(fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
+    });
+  }
+}
+
+// rocket launch animation & soft whoosh after message send
+function launchRocket() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  if (soundEnabled) {
+    const ctx = getAudioCtx();
+    if (ctx && ctx.state === 'running') {
+      const t = ctx.currentTime;
+      const bufSize = Math.floor(ctx.sampleRate * 0.9);
+      const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < bufSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * (1 - i / bufSize);
+      }
+      const noise = ctx.createBufferSource();
+      noise.buffer = buf;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(280, t);
+      filter.frequency.exponentialRampToValueAtTime(1600, t + 0.75);
+      filter.Q.value = 1.2;
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.linearRampToValueAtTime(0.18, t + 0.12);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.88);
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      noise.start(t);
+    }
+  }
+
+  const layer = document.createElement('div');
+  layer.className = 'rocket-layer';
+  layer.setAttribute('aria-hidden', 'true');
+  layer.innerHTML =
+    '<div class="rocket-trail"></div>' +
+    '<div class="rocket-ship">' +
+      '<svg class="rocket-svg" viewBox="0 0 64 96" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+        '<path d="M32 4C22 18 18 36 18 56H46C46 36 42 18 32 4Z" fill="#f2efe9"/>' +
+        '<path d="M32 4C26 14 23 23 22 30H42C41 23 38 14 32 4Z" fill="#ff2a2a"/>' +
+        '<circle cx="32" cy="40" r="6" fill="#050505" stroke="#ff2a2a" stroke-width="2.5"/>' +
+        '<path d="M18 48L6 66L18 62V48Z" fill="#ff2a2a"/>' +
+        '<path d="M46 48L58 66L46 62V48Z" fill="#ff2a2a"/>' +
+        '<rect x="24" y="56" width="16" height="8" rx="2" fill="#847f77"/>' +
+      '</svg>' +
+      '<div class="rocket-flame"></div>' +
+    '</div>';
+
+  for (let i = 0; i < 12; i++) {
+    const spark = document.createElement('span');
+    spark.className = 'rocket-spark';
+    const spreadX = (Math.random() - 0.5) * 140;
+    const riseY = -(20 + Math.random() * 140);
+    spark.style.setProperty('--sx', spreadX.toFixed(0) + 'px');
+    spark.style.setProperty('--sy', riseY.toFixed(0) + 'px');
+    spark.style.animationDelay = (i * 0.04).toFixed(2) + 's';
+    layer.appendChild(spark);
+  }
+
+  document.body.appendChild(layer);
+  setTimeout(() => layer.remove(), 1700);
+}
+
 // prefill service from services list
 window.selectService = function(serviceName) {
   const select  = document.getElementById('contactService');
   const nameInp = document.getElementById('contactName');
   const contact = document.getElementById('contact');
-  if (select) select.value = serviceName;
+  if (select) {
+    select.value = serviceName;
+    syncChoicePills('contactService', serviceName);
+  }
   if (contact) contact.scrollIntoView({ behavior: 'smooth' });
   setTimeout(() => { if (nameInp) nameInp.focus({ preventScroll: true }); }, 450);
 };
@@ -573,18 +704,22 @@ window.handleFormSubmit = async (e) => {
     status.className = 'form-status';
   }
   btn.disabled = true;
+  if (soundEnabled) getAudioCtx();
   if (txt) txt.textContent = 'Sending...';
   setIcon(ICON_SPINNER, true);
 
   try {
     await emailjs.sendForm(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, form, EMAILJS_PUBLIC_KEY);
-    if (txt) txt.textContent = 'Message Sent';
+    launchRocket();
+    if (txt) txt.textContent = 'Launched!';
     if (status) {
       status.textContent = 'Thanks — your message is in. Expect a reply within 24 hours.';
       status.classList.add('is-success');
     }
     setIcon(ICON_CHECK, false);
     form.reset();
+    syncChoicePills('contactService', '');
+    syncChoicePills('contactBudget', '');
     FORM_RULES.forEach(rule => {
       const input = document.getElementById(rule.id);
       if (input) input.removeAttribute('aria-invalid');
@@ -592,7 +727,7 @@ window.handleFormSubmit = async (e) => {
     setTimeout(() => {
       btn.disabled = false;
       if (txt) txt.textContent = 'Send Message';
-      setIcon(ICON_ARROW, false);
+      setIcon(ICON_ROCKET, false);
     }, 4000);
   } catch (err) {
     console.error('EmailJS error:', err);
@@ -605,7 +740,7 @@ window.handleFormSubmit = async (e) => {
     setTimeout(() => {
       btn.disabled = false;
       if (txt) txt.textContent = 'Send Message';
-      setIcon(ICON_ARROW, false);
+      setIcon(ICON_ROCKET, false);
     }, 3500);
   }
 };
