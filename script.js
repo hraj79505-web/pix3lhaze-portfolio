@@ -17,8 +17,9 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   initLoader();
   initTypographicHero();
-  initScrollProgress();
+  initScrollChoreography();
   initScrollReveals();
+  initActiveSectionNav();
   initCustomCursor();
   initMenu();
   initWorkFilters();
@@ -128,18 +129,66 @@ function initTypographicHero() {
   brand.addEventListener('touchend', () => setTimeout(resetWave, 300), { passive: true });
 }
 
-// reading progress indicator
-function initScrollProgress() {
-  const bar = document.getElementById('scrollProgress');
-  if (!bar) return;
-  const update = () => {
-    const max = document.documentElement.scrollHeight - window.innerHeight;
-    const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
-    bar.style.transform = 'scaleX(' + ratio.toFixed(4) + ')';
+// scroll progress, hero parallax, and image depth
+function initScrollChoreography() {
+  const bar        = document.getElementById('scrollProgress');
+  const hero       = document.getElementById('hero');
+  const heroInner  = hero ? hero.querySelector('.hero-inner') : null;
+  const heroBrandW = hero ? hero.querySelector('.hero-brand-wrap') : null;
+  const reduced    = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const parallaxImgs = reduced
+    ? []
+    : Array.from(document.querySelectorAll('.work-media img, .portrait-media img'));
+
+  let ticking = false;
+
+  const render = () => {
+    ticking = false;
+    const y = window.scrollY;
+    const vh = window.innerHeight || 1;
+    const max = document.documentElement.scrollHeight - vh;
+
+    if (bar) {
+      const ratio = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
+      bar.style.transform = 'scaleX(' + ratio.toFixed(4) + ')';
+    }
+
+    if (reduced) return;
+
+    if (hero) {
+      const hh = hero.offsetHeight || vh;
+      const p = Math.min(1, Math.max(0, y / hh));
+      if (heroInner) {
+        heroInner.style.transform = 'translate3d(0,' + (-p * 52).toFixed(1) + 'px,0)';
+        heroInner.style.opacity = String((1 - p * 0.85).toFixed(3));
+      }
+      if (heroBrandW) {
+        heroBrandW.style.transform = 'translate3d(0,' + (p * 30).toFixed(1) + 'px,0) scale(' + (1 - p * 0.045).toFixed(4) + ')';
+      }
+    }
+
+    const range = window.innerWidth < 720 ? 18 : 28;
+    parallaxImgs.forEach(img => {
+      const frame = img.parentElement;
+      if (!frame) return;
+      const r = frame.getBoundingClientRect();
+      if (r.bottom < -60 || r.top > vh + 60) return;
+      const prog = ((r.top + r.height / 2) - vh / 2) / (vh / 2 + r.height / 2);
+      const clamped = Math.max(-1, Math.min(1, prog));
+      img.style.setProperty('--py', (-clamped * range).toFixed(1) + 'px');
+    });
   };
-  update();
-  window.addEventListener('scroll', update, { passive: true });
-  window.addEventListener('resize', update, { passive: true });
+
+  const requestTick = () => {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(render);
+    }
+  };
+
+  render();
+  window.addEventListener('scroll', requestTick, { passive: true });
+  window.addEventListener('resize', requestTick, { passive: true });
 }
 
 // scale hero wordmark to fit container
@@ -155,9 +204,13 @@ function fitHeroBrand() {
   }
 }
 
-// scroll reveals
+// scroll reveals with sibling stagger
 function initScrollReveals() {
   const targets = document.querySelectorAll('[data-reveal]');
+  document.querySelectorAll('.portfolio-grid .work-card, .services-list .srv-row').forEach((el, i) => {
+    el.style.transitionDelay = ((i % 4) * 55) + 'ms';
+  });
+
   if (!('IntersectionObserver' in window)) {
     targets.forEach(el => el.classList.add('is-visible'));
     return;
@@ -167,17 +220,43 @@ function initScrollReveals() {
       if (entry.isIntersecting) {
         entry.target.classList.add('is-visible');
         io.unobserve(entry.target);
+        if (entry.target.style.transitionDelay) {
+          setTimeout(() => { entry.target.style.transitionDelay = ''; }, 900);
+        }
       }
     });
-  }, { rootMargin: '60px 0px 60px 0px', threshold: 0.01 });
+  }, { rootMargin: '80px 0px 80px 0px', threshold: 0.01 });
 
   targets.forEach(el => {
-    if (el.getBoundingClientRect().top < window.innerHeight + 60) {
+    if (el.getBoundingClientRect().top < window.innerHeight + 80) {
       el.classList.add('is-visible');
     } else {
       io.observe(el);
     }
   });
+}
+
+// highlight active nav link while scrolling
+function initActiveSectionNav() {
+  const links = Array.from(document.querySelectorAll('.nav-quick a[href^="#"]'));
+  if (!links.length || !('IntersectionObserver' in window)) return;
+  const map = new Map();
+  links.forEach(a => {
+    const sec = document.querySelector(a.getAttribute('href'));
+    if (sec) map.set(sec, a);
+  });
+
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        links.forEach(l => l.classList.remove('is-active'));
+        const active = map.get(entry.target);
+        if (active) active.classList.add('is-active');
+      }
+    });
+  }, { rootMargin: '-40% 0px -50% 0px', threshold: 0 });
+
+  map.forEach((_, sec) => io.observe(sec));
 }
 
 // desktop cursor
