@@ -26,12 +26,16 @@ document.addEventListener('DOMContentLoaded', () => {
   initWorkFilters();
   initLightbox();
   initHeadingTouch();
+  initBriefInputs();
   initFormValidation();
   initSmoothScroll();
   fitHeroBrand();
   window.addEventListener('resize', fitHeroBrand, { passive: true });
   if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(fitHeroBrand);
+    document.fonts.ready.then(() => {
+      fitHeroBrand();
+      document.querySelectorAll('.blank-select').forEach(syncBlankSelect);
+    });
   }
 });
 
@@ -488,12 +492,55 @@ window.closeLightbox = function() {
   }
 };
 
+// autosize inline blank inputs and selects in the contact letter
+function syncBlankInput(el) {
+  const min = parseInt(el.dataset.min || '10', 10);
+  const val = el.value.trim();
+  const len = val ? Math.max(min, val.length + 1) : min;
+  el.style.width = Math.min(len, 34) + 'ch';
+  el.classList.toggle('is-filled', val.length > 0);
+}
+
+let measureCanvas = null;
+function measureTextPx(text, el) {
+  try {
+    if (!measureCanvas) measureCanvas = document.createElement('canvas');
+    const ctx = measureCanvas.getContext('2d');
+    ctx.font = getComputedStyle(el).font;
+    return ctx.measureText(text).width;
+  } catch (_) {
+    return 0;
+  }
+}
+
+function syncBlankSelect(el) {
+  const opt = el.options[el.selectedIndex];
+  const label = opt ? opt.text : '';
+  const px = measureTextPx(label, el);
+  el.style.width = px > 0 ? Math.ceil(px + 30) + 'px' : Math.max(8, label.length * 0.88 + 2.4) + 'ch';
+  el.classList.toggle('is-filled', el.value !== '');
+}
+
+function initBriefInputs() {
+  document.querySelectorAll('.blank-input').forEach(el => {
+    syncBlankInput(el);
+    el.addEventListener('input', () => syncBlankInput(el));
+  });
+  document.querySelectorAll('.blank-select').forEach(el => {
+    syncBlankSelect(el);
+    el.addEventListener('change', () => syncBlankSelect(el));
+  });
+}
+
 // prefill service from services list
 window.selectService = function(serviceName) {
   const select  = document.getElementById('contactService');
   const nameInp = document.getElementById('contactName');
   const contact = document.getElementById('contact');
-  if (select) select.value = serviceName;
+  if (select) {
+    select.value = serviceName;
+    syncBlankSelect(select);
+  }
   if (contact) contact.scrollIntoView({ behavior: 'smooth' });
   setTimeout(() => { if (nameInp) nameInp.focus({ preventScroll: true }); }, 450);
 };
@@ -585,6 +632,8 @@ window.handleFormSubmit = async (e) => {
     }
     setIcon(ICON_CHECK, false);
     form.reset();
+    document.querySelectorAll('.blank-input').forEach(syncBlankInput);
+    document.querySelectorAll('.blank-select').forEach(syncBlankSelect);
     FORM_RULES.forEach(rule => {
       const input = document.getElementById(rule.id);
       if (input) input.removeAttribute('aria-invalid');

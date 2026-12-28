@@ -997,58 +997,134 @@ body.is-ready .hero-brand { opacity: 1; transform: translateY(0); }
 }
 .info-row a:hover { color: var(--accent); }
 
-.contact-form { display: flex; flex-direction: column; }
-.form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
-.form-field { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
-.form-field label {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--fg-muted);
+.brief-letter {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(22px, 3vw, 32px);
 }
-.form-field input,
-.form-field select,
-.form-field textarea {
-  width: 100%;
+.brief-line {
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 2.3vw, 1.95rem);
+  font-weight: 400;
+  line-height: 1.9;
+  letter-spacing: -0.02em;
+  color: var(--fg-muted);
+  text-wrap: pretty;
+}
+.blank-input,
+.blank-select {
+  display: inline-block;
+  vertical-align: baseline;
+  max-width: 100%;
   background: transparent;
   border: none;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1.5px dashed var(--border-strong);
   border-radius: 0;
-  padding: 12px 0;
+  padding: 0 2px 2px;
+  margin: 0 0.14em;
+  font-family: var(--font-display);
+  font-size: inherit;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
   color: var(--fg);
-  font-family: var(--font-body);
-  font-size: 16px; /* keeps iOS from zooming on focus */
+  caret-color: var(--accent);
   outline: none;
   appearance: none;
   -webkit-appearance: none;
-  resize: none;
-  transition: border-color var(--dur-fast);
+  transition: border-color var(--dur-fast), color var(--dur-fast);
 }
-.form-field select {
+.blank-input {
+  width: 12ch;
+}
+.blank-input::placeholder {
+  color: rgba(242, 239, 233, 0.34);
+  font-weight: 400;
+}
+.blank-select {
   -webkit-appearance: none !important;
   -moz-appearance: none !important;
   appearance: none !important;
-  padding-right: 28px;
+  padding-right: 22px;
+  color: rgba(242, 239, 233, 0.42);
+  font-weight: 400;
   background-color: transparent;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23a39e96' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23ff2a2a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 2px center;
+  cursor: pointer;
 }
-.form-field select::-ms-expand { display: none; }
-.form-field select::picker-icon { display: none; content: ''; }
-.form-field input:focus,
-.form-field select:focus,
-.form-field textarea:focus { border-bottom-color: var(--fg); }
-.form-field input:focus-visible,
-.form-field select:focus-visible,
-.form-field textarea:focus-visible { outline-offset: 6px; }
-.form-field input[aria-invalid="true"],
-.form-field textarea[aria-invalid="true"] { border-bottom-color: var(--danger); }
-.form-field select option { background: var(--surface-2); color: var(--fg); }
-.form-field input::placeholder,
-.form-field textarea::placeholder { color: var(--fg-dim); }
+.blank-select::-ms-expand { display: none; }
+.blank-select::picker-icon { display: none; content: ''; }
+.blank-select option { background: var(--surface-2); color: var(--fg); }
 
+.blank-input.is-filled,
+.blank-select.is-filled {
+  border-bottom-style: solid;
+  border-bottom-color: rgba(255, 42, 42, 0.65);
+  color: var(--fg);
+  font-weight: 500;
+}
+.blank-input:hover,
+.blank-select:hover,
+.blank-input:focus,
+.blank-select:focus {
+  border-bottom-style: solid;
+  border-bottom-color: var(--accent);
+}
+.blank-input:focus-visible,
+.blank-select:focus-visible,
+.blank-textarea:focus-visible { outline-offset: 6px; }
+.blank-input[aria-invalid="true"],
+.blank-textarea[aria-invalid="true"] { border-bottom-style: solid; border-bottom-color: var(--danger); }
+
+.brief-note {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+}
+.brief-note-lead {
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 2.3vw, 1.95rem);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  color: var(--fg-muted);
+}
+.blank-textarea {
+  width: 100%;
+  background-color: transparent;
+  background-image: linear-gradient(to bottom, transparent calc(1.85em - 1.5px), var(--border) calc(1.85em - 1.5px));
+  background-size: 100% 1.85em;
+  background-attachment: local;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  color: var(--fg);
+  caret-color: var(--accent);
+  font-family: var(--font-display);
+  font-size: clamp(1.1rem, 1.9vw, 1.55rem);
+  font-weight: 400;
+  line-height: 1.85em;
+  letter-spacing: -0.01em;
+  outline: none;
+  resize: none;
+  transition: background-image var(--dur-fast);
+}
+.blank-textarea::placeholder { color: rgba(242, 239, 233, 0.34); }
+.blank-textarea:focus {
+  background-image: linear-gradient(to bottom, transparent calc(1.85em - 1.5px), rgba(255, 42, 42, 0.55) calc(1.85em - 1.5px));
+}
+.blank-textarea[aria-invalid="true"] {
+  background-image: linear-gradient(to bottom, transparent calc(1.85em - 1.5px), rgba(255, 42, 42, 0.8) calc(1.85em - 1.5px));
+}
+
+.brief-errors {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.brief-errors:not(:has(.field-error:not(:empty))) { display: none; }
 .field-error {
   font-family: var(--font-mono);
   font-size: 11px;
@@ -1302,7 +1378,8 @@ body.is-ready .hero-brand { opacity: 1; transform: translateY(0); }
   .srv-price { grid-column: 2; grid-row: 2; color: var(--accent); margin-top: 4px; }
   .srv-action { grid-column: 2; grid-row: 2; justify-self: end; margin-top: 4px; color: var(--fg); }
 
-  .form-row-2 { grid-template-columns: 1fr; gap: 0; }
+  .brief-line { line-height: 1.85; }
+  .blank-input, .blank-select { margin: 0 0.08em; }
   .btn-submit { width: 100%; }
   .form-actions { align-items: stretch; }
 

@@ -479,49 +479,47 @@
             </div>
           </div>
 
-          <form class="contact-form" id="contactForm" onsubmit="handleFormSubmit(event)" novalidate>
-            <div class="form-row-2">
-              <div class="form-field">
-                <label for="contactName">Name</label>
-                <input type="text" id="contactName" name="from_name" placeholder="Your name" autocomplete="name" required aria-describedby="err-name" />
-                <p class="field-error" id="err-name" role="alert"></p>
-              </div>
-              <div class="form-field">
-                <label for="contactEmail">Email</label>
-                <input type="email" id="contactEmail" name="from_email" placeholder="you@example.com" autocomplete="email" required aria-describedby="err-email" />
-                <p class="field-error" id="err-email" role="alert"></p>
-              </div>
+          <form class="contact-form brief-letter" id="contactForm" onsubmit="handleFormSubmit(event)" novalidate>
+            <p class="brief-line">
+              Hi Himanshu, I&rsquo;m
+              <input type="text" id="contactName" name="from_name" class="blank-input" data-min="10" placeholder="your name" autocomplete="name" aria-label="Your name" required aria-describedby="err-name" />
+              and you can reach me at
+              <input type="email" id="contactEmail" name="from_email" class="blank-input" data-min="14" placeholder="you@email.com" autocomplete="email" aria-label="Your email" required aria-describedby="err-email" />
+            </p>
+
+            <p class="brief-line">
+              I&rsquo;m looking for
+              <select id="contactService" name="service" class="blank-select" aria-label="Service">
+                <option value="">a service</option>
+                <option value="Video Editing">video editing</option>
+                <option value="Color Grading">color grading</option>
+                <option value="Cinematography">cinematography</option>
+                <option value="Photography">photography</option>
+                <option value="Reels / Shorts">reels / shorts</option>
+                <option value="Web Development">web development</option>
+                <option value="Other">something else</option>
+              </select>
+              with a budget around
+              <select id="contactBudget" name="budget" class="blank-select" aria-label="Budget">
+                <option value="">to be discussed</option>
+                <option value="Under ₹5,000">under &#8377;5k</option>
+                <option value="₹5,000 – ₹15,000">&#8377;5k &ndash; &#8377;15k</option>
+                <option value="₹15,000 – ₹50,000">&#8377;15k &ndash; &#8377;50k</option>
+                <option value="₹50,000+">&#8377;50k+</option>
+              </select>
+            </p>
+
+            <div class="brief-note">
+              <label for="contactMessage" class="brief-note-lead">Here&rsquo;s what I&rsquo;m making</label>
+              <textarea id="contactMessage" name="message" class="blank-textarea" rows="3" placeholder="a reel, short film, launch site, timeline, or reference link..." required aria-describedby="err-message"></textarea>
             </div>
-            <div class="form-row-2">
-              <div class="form-field">
-                <label for="contactService">Service</label>
-                <select id="contactService" name="service">
-                  <option value="">Select a service...</option>
-                  <option value="Video Editing">Video Editing</option>
-                  <option value="Color Grading">Color Grading</option>
-                  <option value="Cinematography">Cinematography</option>
-                  <option value="Photography">Photography</option>
-                  <option value="Reels / Shorts">Reels / Shorts</option>
-                  <option value="Web Development">Web Development</option>
-                  <option value="Other">Other</option>
-                </select>
-              </div>
-              <div class="form-field">
-                <label for="contactBudget">Budget</label>
-                <select id="contactBudget" name="budget">
-                  <option value="">Select budget...</option>
-                  <option value="Under ₹5,000">Under &#8377;5,000</option>
-                  <option value="₹5,000 – ₹15,000">&#8377;5,000 &ndash; &#8377;15,000</option>
-                  <option value="₹15,000 – ₹50,000">&#8377;15,000 &ndash; &#8377;50,000</option>
-                  <option value="₹50,000+">&#8377;50,000+</option>
-                </select>
-              </div>
-            </div>
-            <div class="form-field">
-              <label for="contactMessage">Project Brief</label>
-              <textarea id="contactMessage" name="message" rows="4" placeholder="Tell me about your project, timeline, and vision..." required aria-describedby="err-message"></textarea>
+
+            <div class="brief-errors" aria-live="polite">
+              <p class="field-error" id="err-name" role="alert"></p>
+              <p class="field-error" id="err-email" role="alert"></p>
               <p class="field-error" id="err-message" role="alert"></p>
             </div>
+
             <div class="form-actions">
               <button type="submit" id="submitBtn" class="btn-submit">
                 <span id="submitText">Send Message</span>
