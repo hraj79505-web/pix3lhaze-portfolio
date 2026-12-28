@@ -644,26 +644,26 @@ function playTouchSound(kind) {
 
   if (kind === 'tick') {
     osc.type = 'triangle';
-    osc.frequency.setValueAtTime(760, t);
-    osc.frequency.exponentialRampToValueAtTime(410, t + 0.028);
+    osc.frequency.setValueAtTime(820, t);
+    osc.frequency.exponentialRampToValueAtTime(440, t + 0.04);
     gain.gain.setValueAtTime(0.0001, t);
-    gain.gain.linearRampToValueAtTime(0.032, t + 0.004);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.03);
+    gain.gain.linearRampToValueAtTime(0.2, t + 0.005);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.045);
     osc.connect(gain);
     gain.connect(ctx.destination);
     osc.start(t);
-    osc.stop(t + 0.034);
+    osc.stop(t + 0.05);
   } else {
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(260, t);
-    osc.frequency.exponentialRampToValueAtTime(105, t + 0.042);
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(320, t);
+    osc.frequency.exponentialRampToValueAtTime(115, t + 0.062);
     gain.gain.setValueAtTime(0.0001, t);
-    gain.gain.linearRampToValueAtTime(0.05, t + 0.005);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.048);
+    gain.gain.linearRampToValueAtTime(0.28, t + 0.006);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
     osc.connect(gain);
     gain.connect(ctx.destination);
     osc.start(t);
-    osc.stop(t + 0.052);
+    osc.stop(t + 0.075);
   }
 }
 
