@@ -201,14 +201,14 @@ body.has-lightbox .cursor-ring { opacity: 0 !important; }
   align-items: center;
   justify-content: space-between;
   padding: 16px clamp(18px, 4vw, 68px);
-  background: rgba(7, 7, 7, 0.55);
+  background: rgba(7, 7, 7, 0.85);
   border-bottom: 1px solid transparent;
-  transition: background 0.25s, border-color 0.25s, padding 0.25s;
+  transition: border-color 0.2s, padding 0.2s;
 }
 .nav.is-scrolled {
   padding-top: 13px;
   padding-bottom: 13px;
-  background: #070707;
+  background: #070707 !important;
   border-bottom-color: var(--border);
 }
 .nav-logo {
@@ -927,11 +927,17 @@ body.is-ready .hero-brand { opacity: 0.95; transform: translateY(0); }
   transition: border-color 0.2s;
 }
 .form-field select {
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  appearance: none !important;
   padding-right: 28px;
+  background-color: transparent;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23918d87' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 2px center;
 }
+.form-field select::-ms-expand { display: none; }
+.form-field select::picker-icon { display: none; content: ''; }
 .form-field input:focus,
 .form-field select:focus,
 .form-field textarea:focus { border-bottom-color: var(--text); }
@@ -1066,6 +1072,7 @@ body.is-ready .hero-brand { opacity: 0.95; transform: translateY(0); }
 
 /* ── Phone (320px–720px) ── */
 @media (max-width: 720px) {
+  .nav { background: #070707; border-bottom-color: var(--border); }
   .nav-center { display: none; }
 
   .hero { padding-top: 72px; }
