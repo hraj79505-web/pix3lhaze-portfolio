@@ -115,16 +115,16 @@ function initNavScroll() {
 function fitHeroBrand() {
   const el = document.getElementById('heroBrand');
   if (!el || !el.parentElement) return;
-  el.style.fontSize = '19vw';
-  const pad = parseFloat(getComputedStyle(el).paddingLeft) * 2;
-  const target = window.innerWidth - pad;
-  if (el.scrollWidth > 0) {
+  el.style.fontSize = '18vw';
+  const target = el.parentElement.clientWidth;
+  if (target > 0 && el.scrollWidth > 0) {
     const current = parseFloat(getComputedStyle(el).fontSize);
-    el.style.fontSize = ((target / el.scrollWidth) * current) + 'px';
+    const scaled = (target / el.scrollWidth) * current * 0.985;
+    el.style.fontSize = Math.min(scaled, 220) + 'px';
   }
 }
 
-/* ── 5. NATIVE SCROLL REVEALS (single IntersectionObserver) ── */
+/* ── 5. NATIVE SCROLL REVEALS (zero blank gaps on fast scroll) ── */
 function initScrollReveals() {
   const targets = document.querySelectorAll('[data-reveal], #worksWordRow');
   if (!('IntersectionObserver' in window)) {
@@ -138,14 +138,26 @@ function initScrollReveals() {
         io.unobserve(entry.target);
       }
     });
-  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
+  }, { rootMargin: '60px 0px 60px 0px', threshold: 0.01 });
 
-  targets.forEach(el => io.observe(el));
+  targets.forEach(el => {
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight + 60) {
+      el.classList.add('is-visible');
+    } else {
+      io.observe(el);
+    }
+  });
 }
 
-/* ── 6. CUSTOM CURSOR (stops rAF loop when idle) ── */
+/* ── 6. CUSTOM CURSOR (strictly desktop non-touch, stops rAF when idle) ── */
 function initCustomCursor() {
-  if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  if (window.innerWidth <= 900 ||
+      'ontouchstart' in window ||
+      navigator.maxTouchPoints > 0 ||
+      !window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    return;
+  }
   const dot  = document.getElementById('cursorDot');
   const ring = document.getElementById('cursorRing');
   const text = document.getElementById('cursorText');
@@ -154,6 +166,12 @@ function initCustomCursor() {
   let mx = 0, my = 0, rx = 0, ry = 0;
   let rafId = null;
   let active = false;
+
+  const hideCursor = () => {
+    active = false;
+    dot.classList.remove('is-active');
+    ring.classList.remove('is-active');
+  };
 
   const animate = () => {
     rx += (mx - rx) * 0.18;
@@ -167,7 +185,9 @@ function initCustomCursor() {
     }
   };
 
+  window.addEventListener('touchstart', hideCursor, { passive: true });
   window.addEventListener('mousemove', e => {
+    if (window.innerWidth <= 900) { hideCursor(); return; }
     mx = e.clientX;
     my = e.clientY;
     dot.style.transform = 'translate3d(' + mx + 'px,' + my + 'px,0)';
@@ -181,11 +201,7 @@ function initCustomCursor() {
     if (!rafId) rafId = requestAnimationFrame(animate);
   }, { passive: true });
 
-  document.addEventListener('mouseleave', () => {
-    active = false;
-    dot.classList.remove('is-active');
-    ring.classList.remove('is-active');
-  });
+  document.addEventListener('mouseleave', hideCursor);
 
   document.querySelectorAll('a, button, .srv-row, .tool-chip').forEach(el => {
     el.addEventListener('mouseenter', () => ring.classList.add('is-hovering'));
