@@ -12,6 +12,7 @@
   --fg-dim:        #847f77;
   --accent:        #c9a84c;
   --accent-soft:   rgba(201, 168, 76, 0.14);
+  --rec-red:       #ff2a2a;
   --danger:        #f87171;
   --success:       #86efac;
   --border:        rgba(242, 239, 233, 0.11);
@@ -586,11 +587,11 @@ body.is-ready .hero-brand { opacity: 1; transform: translateY(0); }
   position: absolute;
   left: 6%; right: 6%; bottom: -6px;
   height: 2px;
-  background: var(--accent);
+  background: var(--rec-red);
   transform: scaleX(0);
   transition: transform var(--dur-fast) var(--ease-out);
 }
-.hb-char.is-active { color: var(--accent); }
+.hb-char.is-active { color: var(--rec-red); }
 .hb-char.is-active::after { transform: scaleX(1); }
 
 .hero-bottom {
