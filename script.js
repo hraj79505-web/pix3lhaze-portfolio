@@ -1002,45 +1002,65 @@ function initSound() {
   window.addEventListener('keydown', unlock, { once: true, passive: true });
 }
 
-// subtle dial-tick sound synced to scroll distance
+// velocity-aware filtered noise swoosh on scroll
 function initScrollSound() {
-  let lastTickY = window.scrollY || 0;
-  let lastTickAt = 0;
+  let lastY = window.scrollY || 0;
+  let lastAt = performance.now();
+  let lastSwooshAt = 0;
+  let noiseBuf = null;
+
+  const getNoiseBuf = (ctx) => {
+    if (noiseBuf && noiseBuf.sampleRate === ctx.sampleRate) return noiseBuf;
+    const len = Math.floor(ctx.sampleRate * 0.36);
+    noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = noiseBuf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      data[i] = Math.random() * 2 - 1;
+    }
+    return noiseBuf;
+  };
 
   window.addEventListener('scroll', () => {
     const y = window.scrollY || 0;
-    const delta = y - lastTickY;
-    const step = window.innerWidth < 720 ? 110 : 140;
-    if (Math.abs(delta) < step) return;
-
     const nowMs = performance.now();
-    if (nowMs - lastTickAt < 65) {
-      lastTickY = y;
-      return;
-    }
-    lastTickY = y;
-    lastTickAt = nowMs;
+    const delta = y - lastY;
+    const dt = Math.max(16, nowMs - lastAt);
+    const minDist = window.innerWidth < 720 ? 90 : 120;
 
+    if (Math.abs(delta) < minDist) return;
+    lastY = y;
+    lastAt = nowMs;
+
+    if (nowMs - lastSwooshAt < 220) return;
     if (!soundEnabled || document.body.style.overflow === 'hidden') return;
     if (!audioCtx || audioCtx.state !== 'running') return;
+    lastSwooshAt = nowMs;
 
-    const t = audioCtx.currentTime;
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
+    const speed = Math.min(1, Math.abs(delta) / dt / 2.2);
     const goingUp = delta < 0;
+    const dur = 0.28 - speed * 0.06;
+    const peak = 0.16 + speed * 0.12;
+    const t = audioCtx.currentTime;
 
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(goingUp ? 640 : 520, t);
-    osc.frequency.exponentialRampToValueAtTime(goingUp ? 300 : 240, t + 0.028);
+    const src = audioCtx.createBufferSource();
+    src.buffer = getNoiseBuf(audioCtx);
 
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.Q.value = 1.6;
+    filter.frequency.setValueAtTime(goingUp ? 380 : 1300, t);
+    filter.frequency.exponentialRampToValueAtTime(goingUp ? 1350 : 360, t + dur);
+
+    const gain = audioCtx.createGain();
     gain.gain.setValueAtTime(0.0001, t);
-    gain.gain.linearRampToValueAtTime(0.18, t + 0.004);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.032);
+    gain.gain.linearRampToValueAtTime(peak, t + 0.045);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
 
-    osc.connect(gain);
+    src.connect(filter);
+    filter.connect(gain);
     gain.connect(audioCtx.destination);
-    osc.start(t);
-    osc.stop(t + 0.036);
+    src.start(t);
+    src.stop(t + dur + 0.02);
   }, { passive: true });
 }
 
