@@ -994,12 +994,31 @@ function initSound() {
     });
   }
 
-  const unlock = () => {
-    if (soundEnabled) getAudioCtx();
+  const unlockEvents = ['pointerdown', 'touchstart', 'touchend', 'mousedown', 'click', 'keydown', 'wheel'];
+  const cleanup = () => {
+    unlockEvents.forEach(ev => window.removeEventListener(ev, unlock));
   };
-  window.addEventListener('pointerdown', unlock, { once: true, passive: true });
-  window.addEventListener('touchend', unlock, { once: true, passive: true });
-  window.addEventListener('keydown', unlock, { once: true, passive: true });
+  const unlock = () => {
+    if (!soundEnabled) return;
+    const ctx = getAudioCtx();
+    if (!ctx) {
+      cleanup();
+      return;
+    }
+    if (ctx.state === 'running') {
+      cleanup();
+    } else if (typeof ctx.resume === 'function') {
+      ctx.resume().then(() => {
+        if (ctx.state === 'running') cleanup();
+      }).catch(() => {});
+    }
+  };
+
+  // attempt immediate startup where the browser allows autoplay
+  if (soundEnabled) unlock();
+  if (!audioCtx || audioCtx.state !== 'running') {
+    unlockEvents.forEach(ev => window.addEventListener(ev, unlock, { passive: true }));
+  }
 }
 
 // soft low-volume brown-noise fluid glide on scroll
