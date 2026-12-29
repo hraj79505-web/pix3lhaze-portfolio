@@ -17,7 +17,6 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   initLoader();
   initSound();
-  initScrollSound();
   initTypographicHero();
   initScrollChoreography();
   initScrollReveals();
@@ -1000,92 +999,6 @@ function initSound() {
   window.addEventListener('pointerdown', unlock, { once: true, passive: true });
   window.addEventListener('touchend', unlock, { once: true, passive: true });
   window.addEventListener('keydown', unlock, { once: true, passive: true });
-}
-
-// continuous velocity-modulated filtered noise swoosh on scroll
-function initScrollSound() {
-  let lastY = window.scrollY || 0;
-  let lastAt = performance.now();
-  let smoothSpeed = 0;
-  let stopTimer = null;
-
-  let swooshSrc = null;
-  let swooshFilter = null;
-  let swooshGain = null;
-
-  const ensureNodes = (ctx) => {
-    if (swooshSrc && ctx.state === 'running') return true;
-    if (ctx.state !== 'running') return false;
-
-    const len = Math.floor(ctx.sampleRate * 2);
-    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-    const data = buf.getChannelData(0);
-    // gentle pink-tinted noise so continuous scrolling feels warm, not fizzy
-    let b0 = 0, b1 = 0, b2 = 0;
-    for (let i = 0; i < len; i++) {
-      const white = Math.random() * 2 - 1;
-      b0 = 0.997 * b0 + white * 0.029;
-      b1 = 0.985 * b1 + white * 0.032;
-      b2 = 0.950 * b2 + white * 0.048;
-      data[i] = (b0 + b1 + b2 + white * 0.12) * 1.4;
-    }
-
-    swooshSrc = ctx.createBufferSource();
-    swooshSrc.buffer = buf;
-    swooshSrc.loop = true;
-
-    swooshFilter = ctx.createBiquadFilter();
-    swooshFilter.type = 'bandpass';
-    swooshFilter.Q.value = 1.1;
-    swooshFilter.frequency.value = 380;
-
-    swooshGain = ctx.createGain();
-    swooshGain.gain.value = 0.0001;
-
-    swooshSrc.connect(swooshFilter);
-    swooshFilter.connect(swooshGain);
-    swooshGain.connect(ctx.destination);
-    swooshSrc.start();
-    return true;
-  };
-
-  const fadeOut = () => {
-    if (!audioCtx || !swooshGain) return;
-    smoothSpeed = 0;
-    swooshGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.09);
-  };
-
-  window.addEventListener('scroll', () => {
-    const y = window.scrollY || 0;
-    const nowMs = performance.now();
-    const delta = y - lastY;
-    const dt = Math.max(8, nowMs - lastAt);
-    lastY = y;
-    lastAt = nowMs;
-
-    if (!soundEnabled || document.body.style.overflow === 'hidden') {
-      fadeOut();
-      return;
-    }
-    if (!audioCtx || !ensureNodes(audioCtx)) return;
-    if (Math.abs(delta) < 0.5) return;
-
-    const rawSpeed = Math.min(1, Math.abs(delta) / dt / 1.9);
-    smoothSpeed = smoothSpeed * 0.6 + rawSpeed * 0.4;
-
-    const goingUp = delta < 0;
-    const t = audioCtx.currentTime;
-    const baseFreq = goingUp ? 420 : 300;
-    const spanFreq = goingUp ? 920 : 780;
-    const targetFreq = baseFreq + smoothSpeed * spanFreq;
-    const targetGain = 0.05 + smoothSpeed * 0.24;
-
-    swooshFilter.frequency.setTargetAtTime(targetFreq, t, 0.055);
-    swooshGain.gain.setTargetAtTime(targetGain, t, 0.04);
-
-    if (stopTimer) clearTimeout(stopTimer);
-    stopTimer = setTimeout(fadeOut, 115);
-  }, { passive: true });
 }
 
 // touch and hover highlight + sound for headings & controls
