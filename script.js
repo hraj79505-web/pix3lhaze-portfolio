@@ -1002,65 +1002,89 @@ function initSound() {
   window.addEventListener('keydown', unlock, { once: true, passive: true });
 }
 
-// velocity-aware filtered noise swoosh on scroll
+// continuous velocity-modulated filtered noise swoosh on scroll
 function initScrollSound() {
   let lastY = window.scrollY || 0;
   let lastAt = performance.now();
-  let lastSwooshAt = 0;
-  let noiseBuf = null;
+  let smoothSpeed = 0;
+  let stopTimer = null;
 
-  const getNoiseBuf = (ctx) => {
-    if (noiseBuf && noiseBuf.sampleRate === ctx.sampleRate) return noiseBuf;
-    const len = Math.floor(ctx.sampleRate * 0.36);
-    noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
-    const data = noiseBuf.getChannelData(0);
+  let swooshSrc = null;
+  let swooshFilter = null;
+  let swooshGain = null;
+
+  const ensureNodes = (ctx) => {
+    if (swooshSrc && ctx.state === 'running') return true;
+    if (ctx.state !== 'running') return false;
+
+    const len = Math.floor(ctx.sampleRate * 2);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    // gentle pink-tinted noise so continuous scrolling feels warm, not fizzy
+    let b0 = 0, b1 = 0, b2 = 0;
     for (let i = 0; i < len; i++) {
-      data[i] = Math.random() * 2 - 1;
+      const white = Math.random() * 2 - 1;
+      b0 = 0.997 * b0 + white * 0.029;
+      b1 = 0.985 * b1 + white * 0.032;
+      b2 = 0.950 * b2 + white * 0.048;
+      data[i] = (b0 + b1 + b2 + white * 0.12) * 1.4;
     }
-    return noiseBuf;
+
+    swooshSrc = ctx.createBufferSource();
+    swooshSrc.buffer = buf;
+    swooshSrc.loop = true;
+
+    swooshFilter = ctx.createBiquadFilter();
+    swooshFilter.type = 'bandpass';
+    swooshFilter.Q.value = 1.1;
+    swooshFilter.frequency.value = 380;
+
+    swooshGain = ctx.createGain();
+    swooshGain.gain.value = 0.0001;
+
+    swooshSrc.connect(swooshFilter);
+    swooshFilter.connect(swooshGain);
+    swooshGain.connect(ctx.destination);
+    swooshSrc.start();
+    return true;
+  };
+
+  const fadeOut = () => {
+    if (!audioCtx || !swooshGain) return;
+    smoothSpeed = 0;
+    swooshGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.09);
   };
 
   window.addEventListener('scroll', () => {
     const y = window.scrollY || 0;
     const nowMs = performance.now();
     const delta = y - lastY;
-    const dt = Math.max(16, nowMs - lastAt);
-    const minDist = window.innerWidth < 720 ? 90 : 120;
-
-    if (Math.abs(delta) < minDist) return;
+    const dt = Math.max(8, nowMs - lastAt);
     lastY = y;
     lastAt = nowMs;
 
-    if (nowMs - lastSwooshAt < 220) return;
-    if (!soundEnabled || document.body.style.overflow === 'hidden') return;
-    if (!audioCtx || audioCtx.state !== 'running') return;
-    lastSwooshAt = nowMs;
+    if (!soundEnabled || document.body.style.overflow === 'hidden') {
+      fadeOut();
+      return;
+    }
+    if (!audioCtx || !ensureNodes(audioCtx)) return;
+    if (Math.abs(delta) < 0.5) return;
 
-    const speed = Math.min(1, Math.abs(delta) / dt / 2.2);
+    const rawSpeed = Math.min(1, Math.abs(delta) / dt / 1.9);
+    smoothSpeed = smoothSpeed * 0.6 + rawSpeed * 0.4;
+
     const goingUp = delta < 0;
-    const dur = 0.28 - speed * 0.06;
-    const peak = 0.16 + speed * 0.12;
     const t = audioCtx.currentTime;
+    const baseFreq = goingUp ? 420 : 300;
+    const spanFreq = goingUp ? 920 : 780;
+    const targetFreq = baseFreq + smoothSpeed * spanFreq;
+    const targetGain = 0.05 + smoothSpeed * 0.24;
 
-    const src = audioCtx.createBufferSource();
-    src.buffer = getNoiseBuf(audioCtx);
+    swooshFilter.frequency.setTargetAtTime(targetFreq, t, 0.055);
+    swooshGain.gain.setTargetAtTime(targetGain, t, 0.04);
 
-    const filter = audioCtx.createBiquadFilter();
-    filter.type = 'bandpass';
-    filter.Q.value = 1.6;
-    filter.frequency.setValueAtTime(goingUp ? 380 : 1300, t);
-    filter.frequency.exponentialRampToValueAtTime(goingUp ? 1350 : 360, t + dur);
-
-    const gain = audioCtx.createGain();
-    gain.gain.setValueAtTime(0.0001, t);
-    gain.gain.linearRampToValueAtTime(peak, t + 0.045);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-
-    src.connect(filter);
-    filter.connect(gain);
-    gain.connect(audioCtx.destination);
-    src.start(t);
-    src.stop(t + dur + 0.02);
+    if (stopTimer) clearTimeout(stopTimer);
+    stopTimer = setTimeout(fadeOut, 115);
   }, { passive: true });
 }
 
