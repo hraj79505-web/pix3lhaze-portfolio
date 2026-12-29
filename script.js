@@ -20,7 +20,6 @@ document.addEventListener('DOMContentLoaded', () => {
   initScrollSound();
   initTypographicHero();
   initScrollChoreography();
-  initVelocityTickers();
   initScrollReveals();
   initActiveSectionNav();
   initCustomCursor();
@@ -203,106 +202,6 @@ function initScrollChoreography() {
   render();
   window.addEventListener('scroll', requestTick, { passive: true });
   window.addEventListener('resize', requestTick, { passive: true });
-}
-
-// velocity-reactive infinite specialty tickers
-function initVelocityTickers() {
-  const bands = Array.from(document.querySelectorAll('[data-ticker]'));
-  if (!bands.length) return;
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-  const states = bands.map(band => {
-    const track = band.querySelector('.ticker-track');
-    const first = band.querySelector('.ticker-group');
-    const baseDir = parseFloat(band.dataset.dir || '1');
-    const st = {
-      band,
-      track,
-      first,
-      baseDir,
-      offset: 0,
-      groupWidth: 0,
-      hovered: false,
-      visible: true
-    };
-    band.addEventListener('pointerenter', () => { st.hovered = true; });
-    band.addEventListener('pointerleave', () => { st.hovered = false; });
-    return st;
-  });
-
-  const measure = () => {
-    states.forEach(st => {
-      if (!st.track || !st.first) return;
-      const gw = st.first.getBoundingClientRect().width;
-      st.groupWidth = gw;
-      if (gw <= 0) return;
-      const needed = Math.ceil((window.innerWidth + gw) / gw) + 1;
-      while (st.track.children.length < needed) {
-        const clone = st.first.cloneNode(true);
-        clone.setAttribute('aria-hidden', 'true');
-        st.track.appendChild(clone);
-      }
-    });
-  };
-  measure();
-  window.addEventListener('resize', measure, { passive: true });
-  if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(measure);
-  }
-
-  if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        const st = states.find(s => s.band === entry.target);
-        if (st) st.visible = entry.isIntersecting;
-      });
-    }, { rootMargin: '120px 0px' });
-    states.forEach(st => io.observe(st.band));
-  }
-
-  let lastY = window.scrollY || 0;
-  let lastScrollAt = performance.now();
-  let scrollVel = 0;
-  let scrollDir = 1;
-
-  window.addEventListener('scroll', () => {
-    const y = window.scrollY || 0;
-    const now = performance.now();
-    const dy = y - lastY;
-    const dt = Math.max(8, now - lastScrollAt);
-    lastY = y;
-    lastScrollAt = now;
-    if (Math.abs(dy) < 0.5) return;
-    scrollDir = dy > 0 ? 1 : -1;
-    const instVel = Math.max(-9, Math.min(9, (dy / dt) * 2.4));
-    scrollVel = scrollVel * 0.55 + instVel * 0.45;
-  }, { passive: true });
-
-  let lastFrame = performance.now();
-  const loop = (now) => {
-    const dt = Math.min(0.05, (now - lastFrame) / 1000);
-    lastFrame = now;
-
-    // damp velocity smoothly back to 0 when scrolling stops
-    scrollVel *= Math.pow(0.06, dt);
-    if (Math.abs(scrollVel) < 0.01) scrollVel = 0;
-
-    states.forEach(st => {
-      if (!st.visible || !st.track || !st.groupWidth) return;
-      const cruise = (st.hovered ? 18 : 44) * st.baseDir * scrollDir;
-      const boost = scrollVel * 58 * st.baseDir;
-      st.offset -= (cruise + boost) * dt;
-
-      // seamless wrap around one group width
-      st.offset = ((st.offset % st.groupWidth) - st.groupWidth) % st.groupWidth;
-      const skew = Math.max(-7.5, Math.min(7.5, scrollVel * 0.9 * st.baseDir));
-      st.track.style.transform = 'translate3d(' + st.offset.toFixed(1) + 'px,0,0) skewX(' + skew.toFixed(2) + 'deg)';
-    });
-
-    requestAnimationFrame(loop);
-  };
-
-  requestAnimationFrame(loop);
 }
 
 // scale hero wordmark to fit container
