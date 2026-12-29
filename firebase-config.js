@@ -25,7 +25,7 @@ export const SEED_WORKS = [
     mediaType: "video",
     tag: "Event Edit",
     mediaUrl: "videos/video1.mp4",
-    thumbUrl: "videos/thumb_madhuram_01s.webp",
+    thumbUrl: "videos/thumb_madhuram_hero.webp",
     alt: "Madhuram '26 live stage performance",
     featured: true,
     published: true,
