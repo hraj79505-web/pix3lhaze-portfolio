@@ -17,6 +17,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   initLoader();
   initSound();
+  initFlashlight();
   initScrollSound();
   initTypographicHero();
   initScrollChoreography();
@@ -1019,6 +1020,83 @@ function initSound() {
   if (!audioCtx || audioCtx.state !== 'running') {
     unlockEvents.forEach(ev => window.addEventListener(ev, unlock, { passive: true }));
   }
+}
+
+// toggleable flashlight spotlight mode
+function initFlashlight() {
+  const toggle = document.getElementById('flashToggle');
+  const layer  = document.getElementById('flashlightLayer');
+  if (!toggle || !layer) return;
+
+  let active = localStorage.getItem('pix3l_flash') === 'on';
+  let tx = window.innerWidth * 0.5;
+  let ty = window.innerHeight * 0.45;
+  let cx = tx;
+  let cy = ty;
+  let rafId = null;
+
+  const paint = () => {
+    layer.style.setProperty('--fx', cx.toFixed(1) + 'px');
+    layer.style.setProperty('--fy', cy.toFixed(1) + 'px');
+  };
+
+  const tick = () => {
+    cx += (tx - cx) * 0.24;
+    cy += (ty - cy) * 0.24;
+    paint();
+    if (Math.abs(tx - cx) > 0.4 || Math.abs(ty - cy) > 0.4) {
+      rafId = requestAnimationFrame(tick);
+    } else {
+      cx = tx;
+      cy = ty;
+      paint();
+      rafId = null;
+    }
+  };
+
+  const moveTo = (x, y, instant) => {
+    tx = x;
+    ty = y;
+    if (instant) {
+      cx = x;
+      cy = y;
+      paint();
+      return;
+    }
+    if (active && !rafId) {
+      rafId = requestAnimationFrame(tick);
+    }
+  };
+
+  const sync = () => {
+    document.body.classList.toggle('is-flashlight', active);
+    toggle.classList.toggle('is-active', active);
+    toggle.setAttribute('aria-pressed', active ? 'true' : 'false');
+    if (active) paint();
+  };
+
+  sync();
+
+  toggle.addEventListener('click', () => {
+    active = !active;
+    localStorage.setItem('pix3l_flash', active ? 'on' : 'off');
+    sync();
+  });
+
+  window.addEventListener('pointermove', e => {
+    if (!active) return;
+    moveTo(e.clientX, e.clientY, e.pointerType === 'touch');
+  }, { passive: true });
+
+  window.addEventListener('touchstart', e => {
+    if (!active || !e.touches[0]) return;
+    moveTo(e.touches[0].clientX, e.touches[0].clientY, true);
+  }, { passive: true });
+
+  window.addEventListener('touchmove', e => {
+    if (!active || !e.touches[0]) return;
+    moveTo(e.touches[0].clientX, e.touches[0].clientY, true);
+  }, { passive: true });
 }
 
 // soft low-volume brown-noise fluid glide on scroll
