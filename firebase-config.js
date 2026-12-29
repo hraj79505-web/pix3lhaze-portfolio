@@ -8,8 +8,6 @@ export const firebaseConfig = {
   measurementId: "G-GW59MEWR93"
 };
 
-export const ADMIN_EMAIL = "hraj79505@gmail.com";
-
 export function isSafeMediaUrl(url) {
   if (typeof url !== "string") return false;
   const trimmed = url.trim();

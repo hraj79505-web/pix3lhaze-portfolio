@@ -724,7 +724,7 @@
       <p class="auth-kicker">Studio Admin &middot; Private Access</p>
       <div class="field">
         <label for="loginEmail">Admin Email</label>
-        <input class="input" id="loginEmail" type="email" autocomplete="username" placeholder="hraj79505@gmail.com" required />
+        <input class="input" id="loginEmail" type="email" autocomplete="username" placeholder="Enter admin email" required />
       </div>
       <div class="field">
         <label for="loginPass">Password</label>
@@ -1030,7 +1030,7 @@
       orderBy,
       serverTimestamp
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-    import { firebaseConfig, ADMIN_EMAIL, SEED_WORKS, isSafeMediaUrl } from "../firebase-config.js";
+    import { firebaseConfig, SEED_WORKS, isSafeMediaUrl } from "../firebase-config.js";
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
@@ -1098,10 +1098,6 @@
         msg.textContent = "Enter both email and password.";
         return;
       }
-      if (email !== ADMIN_EMAIL.toLowerCase()) {
-        msg.textContent = "This account is not authorized for Studio Admin.";
-        return;
-      }
       $("loginBtn").disabled = true;
       $("loginBtn").textContent = "Signing in...";
       try {
@@ -1117,12 +1113,18 @@
     });
 
     $("resetPassBtn").addEventListener("click", async () => {
-      const email = ($("loginEmail").value.trim() || ADMIN_EMAIL).toLowerCase();
+      const email = $("loginEmail").value.trim().toLowerCase();
       const msg = $("loginMsg");
+      if (!email) {
+        msg.className = "msg";
+        msg.textContent = "Enter your admin email first.";
+        $("loginEmail").focus();
+        return;
+      }
       try {
         await sendPasswordResetEmail(auth, email);
         msg.className = "msg ok";
-        msg.textContent = "Password reset link sent to " + email;
+        msg.textContent = "If that account exists, a reset link has been sent.";
       } catch (err) {
         msg.className = "msg";
         msg.textContent = err.message || "Could not send reset email.";
@@ -1161,15 +1163,10 @@
         $("app").hidden = true;
         return;
       }
-      if ((user.email || "").toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
-        await signOut(auth);
-        $("loginMsg").textContent = "Access denied: unauthorized account.";
-        return;
-      }
       currentUser = user;
       $("authScreen").hidden = true;
       $("app").hidden = false;
-      $("userEmailLabel").textContent = user.email;
+      $("userEmailLabel").textContent = user.email || "";
       $("verifyBanner").hidden = user.emailVerified;
       if (user.emailVerified) {
         await Promise.all([loadWorks(), loadSettings()]);
@@ -1193,6 +1190,11 @@
         $("sFolder").value = mediaSettings.folder || "pix3lhaze";
         updateDropzoneHint();
       } catch (err) {
+        if (err && err.code === "permission-denied") {
+          await signOut(auth);
+          $("loginMsg").textContent = "Access denied: unauthorized account.";
+          return;
+        }
         toast("Could not load settings: " + err.message, "err");
       }
     }
