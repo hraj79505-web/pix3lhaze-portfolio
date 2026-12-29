@@ -17,6 +17,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   initLoader();
   initSound();
+  initScrollSound();
   initTypographicHero();
   initScrollChoreography();
   initScrollReveals();
@@ -999,6 +1000,93 @@ function initSound() {
   window.addEventListener('pointerdown', unlock, { once: true, passive: true });
   window.addEventListener('touchend', unlock, { once: true, passive: true });
   window.addEventListener('keydown', unlock, { once: true, passive: true });
+}
+
+// soft low-volume brown-noise fluid glide on scroll
+function initScrollSound() {
+  let lastY = window.scrollY || 0;
+  let lastAt = performance.now();
+  let smoothSpeed = 0;
+  let stopTimer = null;
+
+  let src = null;
+  let filter = null;
+  let gain = null;
+
+  const ensureNodes = (ctx) => {
+    if (src && ctx.state === 'running') return true;
+    if (ctx.state !== 'running') return false;
+
+    const len = Math.floor(ctx.sampleRate * 3);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    let lastOut = 0;
+    for (let i = 0; i < len; i++) {
+      const white = Math.random() * 2 - 1;
+      lastOut = (lastOut + 0.025 * white) / 1.025;
+      data[i] = lastOut * 2.2;
+    }
+    // seamless loop crossfade so there is never a seam click
+    const fade = Math.floor(ctx.sampleRate * 0.05);
+    for (let i = 0; i < fade; i++) {
+      const mix = i / fade;
+      data[len - fade + i] = data[len - fade + i] * (1 - mix) + data[i] * mix;
+    }
+
+    src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.loop = true;
+
+    filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.Q.value = 0.7;
+    filter.frequency.value = 160;
+
+    gain = ctx.createGain();
+    gain.gain.value = 0.0001;
+
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    src.start();
+    return true;
+  };
+
+  const fadeOut = () => {
+    if (!audioCtx || !gain) return;
+    smoothSpeed = 0;
+    gain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.14);
+  };
+
+  window.addEventListener('scroll', () => {
+    const y = window.scrollY || 0;
+    const nowMs = performance.now();
+    const delta = y - lastY;
+    const dt = Math.max(8, nowMs - lastAt);
+    lastY = y;
+    lastAt = nowMs;
+
+    if (!soundEnabled || document.body.style.overflow === 'hidden') {
+      fadeOut();
+      return;
+    }
+    if (!audioCtx || !ensureNodes(audioCtx)) return;
+    if (Math.abs(delta) < 0.5) return;
+
+    const rawSpeed = Math.min(1, Math.abs(delta) / dt / 2.2);
+    smoothSpeed = smoothSpeed * 0.72 + rawSpeed * 0.28;
+
+    const goingUp = delta < 0;
+    const t = audioCtx.currentTime;
+    const targetFreq = (goingUp ? 190 : 140) + smoothSpeed * (goingUp ? 270 : 240);
+    const targetGain = 0.015 + smoothSpeed * 0.06;
+
+    filter.frequency.setTargetAtTime(targetFreq, t, 0.09);
+    gain.gain.setTargetAtTime(targetGain, t, 0.08);
+
+    if (stopTimer) clearTimeout(stopTimer);
+    stopTimer = setTimeout(fadeOut, 130);
+  }, { passive: true });
 }
 
 // touch and hover highlight + sound for headings & controls
