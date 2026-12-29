@@ -582,15 +582,41 @@ function goToStep(next, focusField) {
   }
 }
 
+function validateChoiceStep(selectId, errId, message) {
+  const select = document.getElementById(selectId);
+  const group  = document.querySelector('.tile-grid[data-sync="' + selectId + '"]');
+  const errEl  = document.getElementById(errId);
+  const ok     = !!(select && select.value);
+  if (group) group.setAttribute('aria-invalid', ok ? 'false' : 'true');
+  if (errEl) errEl.textContent = ok ? '' : message;
+  if (!ok && group) group.querySelector('.tile-btn')?.focus();
+  return ok;
+}
+
+function validateStep2() {
+  return validateChoiceStep('contactService', 'err-service', 'Please select a service to continue.');
+}
+
+function validateStep3() {
+  return validateChoiceStep('contactBudget', 'err-budget', 'Please select a budget range to continue.');
+}
+
 function initStepForm() {
   document.querySelectorAll('.tile-grid[data-sync]').forEach(group => {
-    const select = document.getElementById(group.dataset.sync);
+    const selectId = group.dataset.sync;
+    const select = document.getElementById(selectId);
     if (!select) return;
     group.querySelectorAll('.tile-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const next = select.value === btn.dataset.value ? '' : btn.dataset.value;
         select.value = next;
-        syncTileGroup(group.dataset.sync, next);
+        syncTileGroup(selectId, next);
+        if (next) {
+          group.removeAttribute('aria-invalid');
+          const errId = selectId === 'contactService' ? 'err-service' : 'err-budget';
+          const errEl = document.getElementById(errId);
+          if (errEl) errEl.textContent = '';
+        }
       });
     });
   });
@@ -601,6 +627,8 @@ function initStepForm() {
   if (nextBtn) {
     nextBtn.addEventListener('click', () => {
       if (currentStep === 1 && !validateStep1()) return;
+      if (currentStep === 2 && !validateStep2()) return;
+      if (currentStep === 3 && !validateStep3()) return;
       goToStep(currentStep + 1, true);
     });
   }
@@ -608,7 +636,21 @@ function initStepForm() {
   document.querySelectorAll('.step-bar').forEach(bar => {
     bar.addEventListener('click', () => {
       const target = parseInt(bar.dataset.stepTarget || '1', 10);
-      if (target > 1 && currentStep === 1 && !validateStep1()) return;
+      if (target > 1 && !validateStep1()) {
+        goToStep(1, false);
+        validateStep1();
+        return;
+      }
+      if (target > 2 && !document.getElementById('contactService')?.value) {
+        goToStep(2, false);
+        validateStep2();
+        return;
+      }
+      if (target > 3 && !document.getElementById('contactBudget')?.value) {
+        goToStep(3, false);
+        validateStep3();
+        return;
+      }
       goToStep(target, false);
     });
   });
@@ -699,6 +741,10 @@ window.selectService = function(serviceName) {
   if (select) {
     select.value = serviceName;
     syncTileGroup('contactService', serviceName);
+    const group = document.querySelector('.tile-grid[data-sync="contactService"]');
+    if (group) group.removeAttribute('aria-invalid');
+    const errEl = document.getElementById('err-service');
+    if (errEl) errEl.textContent = '';
   }
   if (prefill) {
     prefill.textContent = 'Selected: ' + serviceName;
@@ -769,9 +815,29 @@ window.handleFormSubmit = async (e) => {
     }
   });
   if (firstInvalid) {
-    if (firstInvalid.id === 'contactName' || firstInvalid.id === 'contactEmail') goToStep(1, false);
-    else goToStep(4, false);
+    if (firstInvalid.id === 'contactName' || firstInvalid.id === 'contactEmail') {
+      goToStep(1, false);
+      firstInvalid.focus();
+      return;
+    }
+    if (!validateStep2()) {
+      goToStep(2, false);
+      return;
+    }
+    if (!validateStep3()) {
+      goToStep(3, false);
+      return;
+    }
+    goToStep(4, false);
     firstInvalid.focus();
+    return;
+  }
+  if (!validateStep2()) {
+    goToStep(2, false);
+    return;
+  }
+  if (!validateStep3()) {
+    goToStep(3, false);
     return;
   }
 
@@ -802,6 +868,11 @@ window.handleFormSubmit = async (e) => {
     form.reset();
     syncTileGroup('contactService', '');
     syncTileGroup('contactBudget', '');
+    document.querySelectorAll('.tile-grid[data-sync]').forEach(g => g.removeAttribute('aria-invalid'));
+    ['err-service', 'err-budget'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = '';
+    });
     const prefill = document.getElementById('stepPrefill');
     if (prefill) {
       prefill.textContent = '';

@@ -516,7 +516,7 @@
               <div class="step-pane" data-step="2">
                 <div class="step-title-wrap">
                   <h3 class="step-heading">What are we making together?</h3>
-                  <p class="step-sub">Choose a service — or skip if you&rsquo;re still figuring it out.</p>
+                  <p class="step-sub">Choose the service that fits your project best.</p>
                 </div>
                 <select id="contactService" name="service" class="sr-only-select" tabindex="-1" aria-hidden="true">
                   <option value="">Select a service...</option>
@@ -528,7 +528,7 @@
                   <option value="Web Development">Web Development</option>
                   <option value="Other">Other</option>
                 </select>
-                <div class="tile-grid" data-sync="contactService" role="group" aria-label="Select a service">
+                <div class="tile-grid" data-sync="contactService" role="group" aria-label="Select a service" aria-describedby="err-service">
                   <button type="button" class="tile-btn" data-value="Video Editing" aria-pressed="false">
                     <span>Video Editing</span><span class="tile-check" aria-hidden="true"></span>
                   </button>
@@ -551,13 +551,14 @@
                     <span>Other / Custom Project</span><span class="tile-check" aria-hidden="true"></span>
                   </button>
                 </div>
+                <p class="field-error" id="err-service" role="alert"></p>
               </div>
 
               <!-- Step 3: Budget -->
               <div class="step-pane" data-step="3">
                 <div class="step-title-wrap">
                   <h3 class="step-heading">What&rsquo;s your rough budget?</h3>
-                  <p class="step-sub">Optional — helps me suggest the right scope and timeline.</p>
+                  <p class="step-sub">Pick a rough range so I can plan the right scope.</p>
                 </div>
                 <select id="contactBudget" name="budget" class="sr-only-select" tabindex="-1" aria-hidden="true">
                   <option value="">Select budget...</option>
@@ -566,7 +567,7 @@
                   <option value="₹15,000 – ₹50,000">&#8377;15,000 &ndash; &#8377;50,000</option>
                   <option value="₹50,000+">&#8377;50,000+</option>
                 </select>
-                <div class="tile-grid tile-grid-budget" data-sync="contactBudget" role="group" aria-label="Select a budget range">
+                <div class="tile-grid tile-grid-budget" data-sync="contactBudget" role="group" aria-label="Select a budget range" aria-describedby="err-budget">
                   <button type="button" class="tile-btn tile-card" data-value="Under ₹5,000" aria-pressed="false">
                     <div class="tile-copy">
                       <strong>Under &#8377;5,000</strong>
@@ -596,6 +597,7 @@
                     <span class="tile-check" aria-hidden="true"></span>
                   </button>
                 </div>
+                <p class="field-error" id="err-budget" role="alert"></p>
               </div>
 
               <!-- Step 4: Brief & Send -->
