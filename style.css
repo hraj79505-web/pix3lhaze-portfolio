@@ -649,6 +649,77 @@ body.is-ready .hero-brand { opacity: 1; transform: translateY(0); }
 .hero-socials a:hover { color: var(--fg); }
 .hero-socials .sep { color: var(--fg-dim); }
 
+/* velocity-reactive ticker strips */
+.ticker-band {
+  width: 100%;
+  background: #09090a;
+  border-bottom: 1px solid var(--border);
+  padding: clamp(14px, 1.8vw, 22px) 0;
+  overflow: clip;
+  user-select: none;
+}
+.ticker-band-accent {
+  background: var(--accent);
+  border-bottom-color: rgba(5, 5, 5, 0.25);
+  padding: clamp(12px, 1.5vw, 18px) 0;
+}
+.ticker-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+.ticker-group {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: clamp(22px, 3vw, 42px);
+  padding-right: clamp(22px, 3vw, 42px);
+}
+.ticker-item {
+  font-family: var(--font-display);
+  font-size: clamp(1.1rem, 2.5vw, 2.15rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--fg);
+  line-height: 1;
+  transition: color var(--dur-fast);
+}
+.ticker-item.is-outline {
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(242, 239, 233, 0.45);
+}
+.ticker-band:hover .ticker-item.is-outline {
+  color: var(--accent);
+  -webkit-text-stroke: 0 transparent;
+}
+.ticker-sep {
+  width: 7px;
+  height: 7px;
+  flex-shrink: 0;
+  background: var(--accent);
+  transform: rotate(45deg);
+}
+.ticker-band-accent .ticker-item {
+  color: #050505;
+  font-size: clamp(0.95rem, 2vw, 1.65rem);
+  letter-spacing: 0.02em;
+}
+.ticker-band-accent .ticker-item.is-outline {
+  color: transparent;
+  -webkit-text-stroke: 1.2px #050505;
+}
+.ticker-band-accent:hover .ticker-item.is-outline {
+  color: #050505;
+  -webkit-text-stroke: 0 transparent;
+}
+.ticker-band-accent .ticker-sep {
+  width: 6px;
+  height: 6px;
+  background: #050505;
+}
+
 /* works */
 .works { background: var(--bg); }
 .works-toolbar {
@@ -1649,4 +1720,5 @@ body.is-ready .hero-brand { opacity: 1; transform: translateY(0); }
   }
   .work-media img, .portrait-media img { transform: none !important; }
   .hero-glow, .loader, .rocket-layer { display: none !important; }
+  .ticker-track { transform: none !important; }
 }
