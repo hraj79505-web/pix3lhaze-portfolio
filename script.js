@@ -17,6 +17,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   initLoader();
   initSound();
+  initScrollSound();
   initTypographicHero();
   initScrollChoreography();
   initScrollReveals();
@@ -993,9 +994,54 @@ function initSound() {
     });
   }
 
-  const unlock = () => { if (soundEnabled) getAudioCtx(); };
+  const unlock = () => {
+    if (soundEnabled) getAudioCtx();
+  };
   window.addEventListener('pointerdown', unlock, { once: true, passive: true });
+  window.addEventListener('touchend', unlock, { once: true, passive: true });
   window.addEventListener('keydown', unlock, { once: true, passive: true });
+}
+
+// subtle dial-tick sound synced to scroll distance
+function initScrollSound() {
+  let lastTickY = window.scrollY || 0;
+  let lastTickAt = 0;
+
+  window.addEventListener('scroll', () => {
+    const y = window.scrollY || 0;
+    const delta = y - lastTickY;
+    const step = window.innerWidth < 720 ? 110 : 140;
+    if (Math.abs(delta) < step) return;
+
+    const nowMs = performance.now();
+    if (nowMs - lastTickAt < 65) {
+      lastTickY = y;
+      return;
+    }
+    lastTickY = y;
+    lastTickAt = nowMs;
+
+    if (!soundEnabled || document.body.style.overflow === 'hidden') return;
+    if (!audioCtx || audioCtx.state !== 'running') return;
+
+    const t = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    const goingUp = delta < 0;
+
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(goingUp ? 640 : 520, t);
+    osc.frequency.exponentialRampToValueAtTime(goingUp ? 300 : 240, t + 0.028);
+
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.linearRampToValueAtTime(0.18, t + 0.004);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.032);
+
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(t);
+    osc.stop(t + 0.036);
+  }, { passive: true });
 }
 
 // touch and hover highlight + sound for headings & controls
