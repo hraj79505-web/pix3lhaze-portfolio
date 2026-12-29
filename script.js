@@ -767,8 +767,11 @@ const FORM_RULES = [
     errId: 'err-email',
     check: v => {
       const val = v.trim();
-      if (!val) return 'Enter your email address.';
-      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val) ? '' : 'Enter a valid email address.';
+      if (!val) return 'Enter your email or phone number.';
+      const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
+      const digits = val.replace(/\D/g, '');
+      const isPhone = /^\+?[\d\s\-()]+$/.test(val) && digits.length >= 7 && digits.length <= 15;
+      return (isEmail || isPhone) ? '' : 'Enter a valid email address or phone number.';
     }
   },
   {
