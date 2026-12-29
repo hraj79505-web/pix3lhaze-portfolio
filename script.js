@@ -814,6 +814,10 @@ window.handleFormSubmit = async (e) => {
     setTimeout(() => {
       btn.disabled = false;
       if (txt) txt.textContent = 'Send Message';
+      if (status) {
+        status.textContent = '';
+        status.className = 'form-status';
+      }
       setIcon(ICON_ROCKET, false);
       goToStep(1, false);
     }, 4000);
