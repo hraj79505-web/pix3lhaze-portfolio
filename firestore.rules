@@ -1,0 +1,229 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model — pix3lhaze.in Portfolio Backend
+// ===============================================================
+//
+// Database: (default) (Cloud Firestore Standard edition)
+// Auth Model: Single admin owner via Firebase Email/Password Auth
+//   - Email: hraj79505@gmail.com (must have email_verified == true)
+//   - No public user accounts, no role documents, no PII collections
+//
+// Collection: works
+// Document ID: {workId} (auto-ID or custom slug)
+// Access:
+//   - read (get, list): public ONLY when published == true; admin reads all
+//   - create, update, delete: verified admin only (validated on create & update)
+// Fields:
+//   - title: string (required, 1..120 chars) - display title
+//   - subtitle: string (required, 0..180 chars) - short description
+//   - category: string (required, enum: 'video' | 'cine' | 'photo')
+//   - mediaType: string (required, enum: 'video' | 'image')
+//   - tag: string (required, 1..40 chars) - card badge label
+//   - mediaUrl: string (required, 1..1000 chars, https:// | videos/ | images/)
+//   - thumbUrl: string (required, 1..1000 chars, https:// | videos/ | images/)
+//   - featured: bool (required) - featured card flag
+//   - published: bool (required) - controls public visibility
+//   - order: number (required, 0..100000) - ascending display sort order
+//   - createdAt: timestamp (required, immutable on update)
+//   - updatedAt: timestamp (required)
+//   - lightboxTitle: string (optional, 0..160 chars)
+//   - lightboxDesc: string (optional, 0..240 chars)
+//   - alt: string (optional, 0..200 chars)
+//   - cloudinaryPublicId: string (optional, 0..200 chars)
+//
+// Collection: settings
+// Document ID: 'media' ONLY (all other docIds denied)
+// Access:
+//   - read, create, update, delete: verified admin only
+//   - Never publicly readable (protects Cloudinary uploadPreset/config)
+// Fields:
+//   - cloudName: string (required, 0..100 chars) - Cloudinary cloud name
+//   - uploadPreset: string (required, 0..100 chars) - unsigned upload preset
+//   - folder: string (required, 0..100 chars) - target upload folder
+//   - updatedAt: timestamp (required)
+//
+// All other collections, documents, and subcollections: DENIED by default.
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the request carries a valid Firebase Auth token
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the caller is the single verified admin owner.
+    // Requiring email_verified == true prevents an unverified signup
+    // from gaining admin access even if public signup were left enabled.
+    function isAdmin() {
+      return isAuthenticated() &&
+        'email' in request.auth.token &&
+        'email_verified' in request.auth.token &&
+        request.auth.token.email == 'hraj79505@gmail.com' &&
+        request.auth.token.email_verified == true;
+    }
+
+    // Validate that all required fields exist on the resulting document
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    // Validate that no unexpected/extraneous fields exist on the document
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    // Validate a required string value and its character length bounds
+    function isValidString(value, minLen, maxLen) {
+      return value is string &&
+        value.size() >= minLen &&
+        value.size() <= maxLen;
+    }
+
+    // Validate an optional string field (if present, must be string within bounds)
+    function isValidOptionalString(data, field, minLen, maxLen) {
+      return !(field in data) || isValidString(data[field], minLen, maxLen);
+    }
+
+    // Validate media & thumbnail URLs:
+    //   - must be a non-empty string up to 1000 chars
+    //   - must start with 'https://', 'videos/', or 'images/'
+    //   - rejects javascript:, data:, http://, bare https://, backslashes,
+    //     path traversal segments (../, /.., %2e%2e), and CR/LF characters
+    function isValidMediaUrl(url) {
+      return url is string &&
+        url.size() >= 1 &&
+        url.size() <= 1000 &&
+        !url.matches('.*\\\\.*') &&
+        !url.matches('.*\\.\\./.*') &&
+        !url.matches('.*/\\.\\.$') &&
+        !url.matches('(?i).*%2e%2e.*') &&
+        (
+          url.matches('^https://[^\\s/]+([/?#][^\\s]*)?$') ||
+          url.matches('^(videos|images)/[^/\\r\\n][^\\r\\n]*$')
+        );
+    }
+
+    // Ensure createdAt cannot be altered after creation
+    function isImmutableCreatedAt() {
+      return request.resource.data.createdAt == resource.data.createdAt;
+    }
+
+    // ===============================================================
+    // Domain Validators (invoked on BOTH create and update)
+    // ===============================================================
+
+    function isValidWork(data) {
+      let allowedFields = [
+        'title',
+        'subtitle',
+        'category',
+        'mediaType',
+        'tag',
+        'mediaUrl',
+        'thumbUrl',
+        'featured',
+        'published',
+        'order',
+        'createdAt',
+        'updatedAt',
+        'lightboxTitle',
+        'lightboxDesc',
+        'alt',
+        'cloudinaryPublicId'
+      ];
+      let requiredFields = [
+        'title',
+        'subtitle',
+        'category',
+        'mediaType',
+        'tag',
+        'mediaUrl',
+        'thumbUrl',
+        'featured',
+        'published',
+        'order',
+        'createdAt',
+        'updatedAt'
+      ];
+
+      return hasOnlyAllowedFields(data, allowedFields) &&
+        hasRequiredFields(data, requiredFields) &&
+        isValidString(data.title, 1, 120) &&
+        isValidString(data.subtitle, 0, 180) &&
+        data.category is string &&
+        data.category in ['video', 'cine', 'photo'] &&
+        data.mediaType is string &&
+        data.mediaType in ['video', 'image'] &&
+        isValidString(data.tag, 1, 40) &&
+        isValidMediaUrl(data.mediaUrl) &&
+        isValidMediaUrl(data.thumbUrl) &&
+        data.featured is bool &&
+        data.published is bool &&
+        data.order is number &&
+        data.order >= 0 &&
+        data.order <= 100000 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp &&
+        isValidOptionalString(data, 'lightboxTitle', 0, 160) &&
+        isValidOptionalString(data, 'lightboxDesc', 0, 240) &&
+        isValidOptionalString(data, 'alt', 0, 200) &&
+        isValidOptionalString(data, 'cloudinaryPublicId', 0, 200);
+    }
+
+    function isValidMediaSettings(data) {
+      let allowedFields = [
+        'cloudName',
+        'uploadPreset',
+        'folder',
+        'updatedAt'
+      ];
+
+      return hasOnlyAllowedFields(data, allowedFields) &&
+        hasRequiredFields(data, allowedFields) &&
+        isValidString(data.cloudName, 0, 100) &&
+        isValidString(data.uploadPreset, 0, 100) &&
+        isValidString(data.folder, 0, 100) &&
+        data.updatedAt is timestamp;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // Portfolio works:
+    // - Public visitors may get/list ONLY published works (matches
+    //   query: where('published', '==', true), orderBy('order', 'asc')).
+    // - Verified admin may read all works (including drafts) and perform
+    //   schema-validated creates, updates (with immutable createdAt), and deletes.
+    match /works/{workId} {
+      allow read: if isAdmin() || (resource != null && resource.data.published == true);
+      allow create: if isAdmin() && isValidWork(request.resource.data);
+      allow update: if isAdmin() &&
+        isValidWork(request.resource.data) &&
+        isImmutableCreatedAt();
+      allow delete: if isAdmin();
+    }
+
+    // Admin-only Cloudinary settings (only docId == 'media' is permitted).
+    // Public visitors must never read uploadPreset or media configuration.
+    match /settings/{docId} {
+      allow read: if docId == 'media' && isAdmin();
+      allow create: if docId == 'media' && isAdmin() && isValidMediaSettings(request.resource.data);
+      allow update: if docId == 'media' && isAdmin() && isValidMediaSettings(request.resource.data);
+      allow delete: if docId == 'media' && isAdmin();
+    }
+
+    // Default deny every other collection, document, and subcollection
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -391,37 +391,45 @@ function initMenu() {
 }
 
 // works filter
-function initWorkFilters() {
-  const btns  = document.querySelectorAll('.filter-btn');
+function applyWorkFilter(filter) {
   const items = document.querySelectorAll('.work-card');
   const count = document.getElementById('filterCount');
+  let shown = 0;
+
+  items.forEach(item => {
+    const visible = filter === 'all' || item.dataset.category === filter;
+    item.classList.toggle('is-hidden', !visible);
+    if (visible) {
+      item.classList.add('is-visible');
+      shown += 1;
+    }
+  });
+
+  if (count) {
+    count.textContent = String(shown).padStart(2, '0') + (shown === 1 ? ' work' : ' works');
+  }
+}
+
+function initWorkFilters() {
+  const btns = document.querySelectorAll('.filter-btn');
   if (!btns.length) return;
 
   btns.forEach(btn => {
     btn.addEventListener('click', () => {
       const filter = btn.dataset.filter;
-      let shown = 0;
-
       btns.forEach(b => {
         const isCurrent = b === btn;
         b.classList.toggle('active', isCurrent);
         b.setAttribute('aria-pressed', isCurrent ? 'true' : 'false');
       });
-
-      items.forEach(item => {
-        const visible = filter === 'all' || item.dataset.category === filter;
-        item.classList.toggle('is-hidden', !visible);
-        if (visible) {
-          item.classList.add('is-visible');
-          shown += 1;
-        }
-      });
-
-      if (count) {
-        count.textContent = String(shown).padStart(2, '0') + (shown === 1 ? ' work' : ' works');
-      }
+      applyWorkFilter(filter);
     });
   });
+
+  window.refreshWorksUI = () => {
+    const active = document.querySelector('.filter-btn.active');
+    applyWorkFilter(active ? active.dataset.filter : 'all');
+  };
 }
 
 // lightbox

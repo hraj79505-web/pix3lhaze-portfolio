@@ -1,0 +1,18 @@
+{
+  "name": "pix3lhaze Studio",
+  "short_name": "pix3l Admin",
+  "description": "Upload and manage photos and videos for pix3lhaze.in from your phone.",
+  "start_url": "/admin/",
+  "scope": "/admin/",
+  "display": "standalone",
+  "background_color": "#050505",
+  "theme_color": "#050505",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
