@@ -1096,14 +1096,16 @@ function initHeadingTouch() {
 
   let lastHoverEl = null;
 
+  const isWorkCard = node => !!(node && node.closest('.work-card, .work-trigger'));
+
   document.addEventListener('touchstart', e => {
     const el = e.target.closest(selector);
     if (el) {
       el.classList.add('is-touched');
-      playTouchSound('tap');
+      if (!isWorkCard(e.target)) playTouchSound('tap');
       return;
     }
-    if (e.target.closest('button, a, .filter-btn, .tool-item')) {
+    if (e.target.closest('button, a, .filter-btn, .tool-item') && !isWorkCard(e.target)) {
       playTouchSound('tap');
     }
   }, { passive: true });
@@ -1123,7 +1125,7 @@ function initHeadingTouch() {
     const el = e.target.closest(selector + ', .filter-btn, .btn-ghost, .btn-submit, .menu-trigger, .menu-close, .lightbox-close');
     if (el && el !== lastHoverEl) {
       lastHoverEl = el;
-      playTouchSound('tap');
+      if (!isWorkCard(e.target)) playTouchSound('tap');
     } else if (!el) {
       lastHoverEl = null;
     }
@@ -1131,7 +1133,8 @@ function initHeadingTouch() {
 
   document.addEventListener('click', e => {
     if (e.target.closest('#soundToggle')) return;
-    if (e.target.closest('a, button, .work-trigger, .srv-row')) {
+    if (isWorkCard(e.target)) return;
+    if (e.target.closest('a, button, .srv-row')) {
       getAudioCtx();
       playTouchSound('tap');
     }
