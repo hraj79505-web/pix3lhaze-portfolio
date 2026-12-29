@@ -479,35 +479,45 @@
             </div>
           </div>
 
-          <form class="contact-form ledger-form" id="contactForm" onsubmit="handleFormSubmit(event)" novalidate>
-            <div class="ledger-row">
-              <div class="ledger-key">
-                <span class="ledger-num" aria-hidden="true">01</span>
-                <label for="contactName" class="ledger-label">Name</label>
+          <form class="contact-form step-form" id="contactForm" onsubmit="handleFormSubmit(event)" novalidate>
+            <div class="step-head">
+              <div class="step-meta-row">
+                <span class="step-counter">STEP <strong id="stepNum">01</strong> / 04</span>
+                <span class="step-tag" id="stepTag">Your Details</span>
               </div>
-              <div class="ledger-val">
-                <input type="text" id="contactName" name="from_name" placeholder="Your name" autocomplete="name" required aria-describedby="err-name" />
-                <p class="field-error" id="err-name" role="alert"></p>
-              </div>
-            </div>
-
-            <div class="ledger-row">
-              <div class="ledger-key">
-                <span class="ledger-num" aria-hidden="true">02</span>
-                <label for="contactEmail" class="ledger-label">Email</label>
-              </div>
-              <div class="ledger-val">
-                <input type="email" id="contactEmail" name="from_email" placeholder="you@email.com" autocomplete="email" required aria-describedby="err-email" />
-                <p class="field-error" id="err-email" role="alert"></p>
+              <div class="step-bars" role="tablist" aria-label="Form steps">
+                <button type="button" class="step-bar is-active" data-step-target="1" aria-label="Go to step 1: Your details" aria-current="step"></button>
+                <button type="button" class="step-bar" data-step-target="2" aria-label="Go to step 2: Service"></button>
+                <button type="button" class="step-bar" data-step-target="3" aria-label="Go to step 3: Budget"></button>
+                <button type="button" class="step-bar" data-step-target="4" aria-label="Go to step 4: Project brief"></button>
               </div>
             </div>
 
-            <div class="ledger-row">
-              <div class="ledger-key">
-                <span class="ledger-num" aria-hidden="true">03</span>
-                <span class="ledger-label" id="lbl-scope">Scope</span>
+            <div class="step-body">
+              <!-- Step 1: Name & Email -->
+              <div class="step-pane is-active" data-step="1">
+                <div class="step-title-wrap">
+                  <h3 class="step-heading">First, who should I reply to?</h3>
+                  <p class="step-prefill" id="stepPrefill" hidden></p>
+                </div>
+                <div class="step-field">
+                  <label for="contactName">Name</label>
+                  <input type="text" id="contactName" name="from_name" placeholder="Your name" autocomplete="name" required aria-describedby="err-name" />
+                  <p class="field-error" id="err-name" role="alert"></p>
+                </div>
+                <div class="step-field">
+                  <label for="contactEmail">Email</label>
+                  <input type="email" id="contactEmail" name="from_email" placeholder="you@email.com" autocomplete="email" required aria-describedby="err-email" />
+                  <p class="field-error" id="err-email" role="alert"></p>
+                </div>
               </div>
-              <div class="ledger-val">
+
+              <!-- Step 2: Service -->
+              <div class="step-pane" data-step="2">
+                <div class="step-title-wrap">
+                  <h3 class="step-heading">What are we making together?</h3>
+                  <p class="step-sub">Choose a service — or skip if you&rsquo;re still figuring it out.</p>
+                </div>
                 <select id="contactService" name="service" class="sr-only-select" tabindex="-1" aria-hidden="true">
                   <option value="">Select a service...</option>
                   <option value="Video Editing">Video Editing</option>
@@ -518,24 +528,37 @@
                   <option value="Web Development">Web Development</option>
                   <option value="Other">Other</option>
                 </select>
-                <div class="ledger-options" data-sync="contactService" role="group" aria-labelledby="lbl-scope">
-                  <button type="button" class="ledger-opt" data-value="Video Editing" aria-pressed="false">Video Editing</button>
-                  <button type="button" class="ledger-opt" data-value="Color Grading" aria-pressed="false">Color Grading</button>
-                  <button type="button" class="ledger-opt" data-value="Cinematography" aria-pressed="false">Cinematography</button>
-                  <button type="button" class="ledger-opt" data-value="Photography" aria-pressed="false">Photography</button>
-                  <button type="button" class="ledger-opt" data-value="Reels / Shorts" aria-pressed="false">Reels / Shorts</button>
-                  <button type="button" class="ledger-opt" data-value="Web Development" aria-pressed="false">Web Development</button>
-                  <button type="button" class="ledger-opt" data-value="Other" aria-pressed="false">Other</button>
+                <div class="tile-grid" data-sync="contactService" role="group" aria-label="Select a service">
+                  <button type="button" class="tile-btn" data-value="Video Editing" aria-pressed="false">
+                    <span>Video Editing</span><span class="tile-check" aria-hidden="true"></span>
+                  </button>
+                  <button type="button" class="tile-btn" data-value="Color Grading" aria-pressed="false">
+                    <span>Color Grading</span><span class="tile-check" aria-hidden="true"></span>
+                  </button>
+                  <button type="button" class="tile-btn" data-value="Cinematography" aria-pressed="false">
+                    <span>Cinematography</span><span class="tile-check" aria-hidden="true"></span>
+                  </button>
+                  <button type="button" class="tile-btn" data-value="Photography" aria-pressed="false">
+                    <span>Photography</span><span class="tile-check" aria-hidden="true"></span>
+                  </button>
+                  <button type="button" class="tile-btn" data-value="Reels / Shorts" aria-pressed="false">
+                    <span>Reels / Shorts</span><span class="tile-check" aria-hidden="true"></span>
+                  </button>
+                  <button type="button" class="tile-btn" data-value="Web Development" aria-pressed="false">
+                    <span>Web Development</span><span class="tile-check" aria-hidden="true"></span>
+                  </button>
+                  <button type="button" class="tile-btn tile-span-full" data-value="Other" aria-pressed="false">
+                    <span>Other / Custom Project</span><span class="tile-check" aria-hidden="true"></span>
+                  </button>
                 </div>
               </div>
-            </div>
 
-            <div class="ledger-row">
-              <div class="ledger-key">
-                <span class="ledger-num" aria-hidden="true">04</span>
-                <span class="ledger-label" id="lbl-budget">Budget</span>
-              </div>
-              <div class="ledger-val">
+              <!-- Step 3: Budget -->
+              <div class="step-pane" data-step="3">
+                <div class="step-title-wrap">
+                  <h3 class="step-heading">What&rsquo;s your rough budget?</h3>
+                  <p class="step-sub">Optional — helps me suggest the right scope and timeline.</p>
+                </div>
                 <select id="contactBudget" name="budget" class="sr-only-select" tabindex="-1" aria-hidden="true">
                   <option value="">Select budget...</option>
                   <option value="Under ₹5,000">Under &#8377;5,000</option>
@@ -543,35 +566,78 @@
                   <option value="₹15,000 – ₹50,000">&#8377;15,000 &ndash; &#8377;50,000</option>
                   <option value="₹50,000+">&#8377;50,000+</option>
                 </select>
-                <div class="ledger-options ledger-segments" data-sync="contactBudget" role="group" aria-labelledby="lbl-budget">
-                  <button type="button" class="ledger-opt" data-value="Under ₹5,000" aria-pressed="false">Under &#8377;5k</button>
-                  <button type="button" class="ledger-opt" data-value="₹5,000 – ₹15,000" aria-pressed="false">&#8377;5k &ndash; &#8377;15k</button>
-                  <button type="button" class="ledger-opt" data-value="₹15,000 – ₹50,000" aria-pressed="false">&#8377;15k &ndash; &#8377;50k</button>
-                  <button type="button" class="ledger-opt" data-value="₹50,000+" aria-pressed="false">&#8377;50k+</button>
+                <div class="tile-grid tile-grid-budget" data-sync="contactBudget" role="group" aria-label="Select a budget range">
+                  <button type="button" class="tile-btn tile-card" data-value="Under ₹5,000" aria-pressed="false">
+                    <div class="tile-copy">
+                      <strong>Under &#8377;5,000</strong>
+                      <small>Quick edit or reel</small>
+                    </div>
+                    <span class="tile-check" aria-hidden="true"></span>
+                  </button>
+                  <button type="button" class="tile-btn tile-card" data-value="₹5,000 – ₹15,000" aria-pressed="false">
+                    <div class="tile-copy">
+                      <strong>&#8377;5k &ndash; &#8377;15k</strong>
+                      <small>Standard project</small>
+                    </div>
+                    <span class="tile-check" aria-hidden="true"></span>
+                  </button>
+                  <button type="button" class="tile-btn tile-card" data-value="₹15,000 – ₹50,000" aria-pressed="false">
+                    <div class="tile-copy">
+                      <strong>&#8377;15k &ndash; &#8377;50k</strong>
+                      <small>Multi-deliverable</small>
+                    </div>
+                    <span class="tile-check" aria-hidden="true"></span>
+                  </button>
+                  <button type="button" class="tile-btn tile-card" data-value="₹50,000+" aria-pressed="false">
+                    <div class="tile-copy">
+                      <strong>&#8377;50,000+</strong>
+                      <small>Full shoot or site</small>
+                    </div>
+                    <span class="tile-check" aria-hidden="true"></span>
+                  </button>
                 </div>
               </div>
+
+              <!-- Step 4: Brief & Send -->
+              <div class="step-pane" data-step="4">
+                <div class="step-title-wrap">
+                  <h3 class="step-heading">Tell me about the project.</h3>
+                  <div class="step-summary" id="stepSummary" aria-label="Selected details"></div>
+                </div>
+                <div class="step-field">
+                  <label for="contactMessage">Project Brief</label>
+                  <textarea id="contactMessage" name="message" rows="4" placeholder="Timeline, references, vision, or links..." required aria-describedby="err-message"></textarea>
+                  <p class="field-error" id="err-message" role="alert"></p>
+                </div>
+                <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
+              </div>
             </div>
 
-            <div class="ledger-row ledger-row-area">
-              <div class="ledger-key">
-                <span class="ledger-num" aria-hidden="true">05</span>
-                <label for="contactMessage" class="ledger-label">Brief</label>
-              </div>
-              <div class="ledger-val">
-                <textarea id="contactMessage" name="message" rows="3" placeholder="What are we making? Share timeline, style, or links..." required aria-describedby="err-message"></textarea>
-                <p class="field-error" id="err-message" role="alert"></p>
-              </div>
-            </div>
+            <div class="step-nav">
+              <button type="button" class="btn-step-back" id="stepBackBtn" aria-label="Previous step">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M19 12H5"/><path d="m12 19-7-7 7-7"/>
+                </svg>
+                <span>Back</span>
+              </button>
 
-            <div class="ledger-submit-row">
-              <div class="form-actions">
-                <button type="submit" id="submitBtn" class="btn-submit">
-                  <span id="submitText">Send Message</span>
-                  <svg id="submitIcon" class="btn-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <div class="step-nav-right">
+                <button type="button" class="btn-step-next" id="stepNextBtn">
+                  <span>Continue</span>
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
                   </svg>
                 </button>
-                <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
+
+                <button type="submit" id="submitBtn" class="btn-submit" hidden>
+                  <span id="submitText">Send Message</span>
+                  <svg id="submitIcon" class="btn-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09Z"/>
+                    <path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2Z"/>
+                    <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/>
+                    <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/>
+                  </svg>
+                </button>
               </div>
             </div>
           </form>
