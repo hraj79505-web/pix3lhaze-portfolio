@@ -30,7 +30,7 @@ rules_version = '2';
 //   - lightboxTitle: string (optional, 0..160 chars)
 //   - lightboxDesc: string (optional, 0..240 chars)
 //   - alt: string (optional, 0..200 chars)
-//   - cloudinaryPublicId: string (optional, 0..200 chars)
+//   - cloudinaryPublicId: string (optional, 0..255 chars)
 //
 // Collection: settings
 // Document ID: 'media' ONLY (all other docIds denied)
@@ -95,19 +95,22 @@ service cloud.firestore {
     // Validate media & thumbnail URLs:
     //   - must be a non-empty string up to 1000 chars
     //   - must start with 'https://', 'videos/', or 'images/'
-    //   - rejects javascript:, data:, http://, bare https://, backslashes,
-    //     path traversal segments (../, /.., %2e%2e), and CR/LF characters
+    //   - rejects javascript:, data:, http://, bare https://, empty/dot-only
+    //     or userinfo ('@') hosts, whitespace in host, backslashes, traversal
+    //     segments (../, /.., /..?, /..#, %2e%2e, and mixed-encoded forms),
+    //     and ASCII control characters (including CR, LF, tab, NUL)
+    //   - permits literal spaces in HTTPS and relative paths (client should
+    //     still percent-encode spaces as %20) as well as Cloudinary URL chars
+    //     like commas, underscores, hyphens, and %20
     function isValidMediaUrl(url) {
       return url is string &&
         url.size() >= 1 &&
         url.size() <= 1000 &&
-        !url.matches('.*\\\\.*') &&
-        !url.matches('.*\\.\\./.*') &&
-        !url.matches('.*/\\.\\.$') &&
-        !url.matches('(?i).*%2e%2e.*') &&
+        !url.matches('.*(\\\\|%2[eE]%2[eE]|\\.\\./|(^|/|%2[fF])(\\.|%2[eE])(\\.|%2[eE])(/|%2[fF]|[?#]|$)).*') &&
+        !url.matches('^https://\\.{1,2}([/?#].*)?$') &&
         (
-          url.matches('^https://[^\\s/]+([/?#][^\\s]*)?$') ||
-          url.matches('^(videos|images)/[^/\\r\\n][^\\r\\n]*$')
+          url.matches('^https://[^\\s/?#@]+([/?#][^\\x00-\\x1f\\x7f]*)?$') ||
+          url.matches('^(videos|images)/[^/\\s\\x00-\\x1f\\x7f][^\\x00-\\x1f\\x7f]*$')
         );
     }
 
@@ -175,7 +178,7 @@ service cloud.firestore {
         isValidOptionalString(data, 'lightboxTitle', 0, 160) &&
         isValidOptionalString(data, 'lightboxDesc', 0, 240) &&
         isValidOptionalString(data, 'alt', 0, 200) &&
-        isValidOptionalString(data, 'cloudinaryPublicId', 0, 200);
+        isValidOptionalString(data, 'cloudinaryPublicId', 0, 255);
     }
 
     function isValidMediaSettings(data) {

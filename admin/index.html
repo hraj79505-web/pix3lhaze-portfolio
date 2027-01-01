@@ -833,6 +833,7 @@
                 </div>
                 <div class="progress-track"><div class="progress-fill" id="uploadBar"></div></div>
               </div>
+              <p class="msg" id="uploadMsg" role="alert" style="margin:-6px 0 14px" hidden></p>
 
               <div class="field">
                 <label for="fTitle">Title *</label>
@@ -1566,11 +1567,16 @@
       });
     }
 
+    function normalizeMediaUrl(url) {
+      return (url || "").trim().replace(/ /g, "%20");
+    }
+
     function autoVideoThumb(videoUrl) {
-      if (videoUrl.includes("/video/upload/")) {
-        return videoUrl
+      const clean = normalizeMediaUrl(videoUrl);
+      if (clean.includes("/video/upload/")) {
+        return clean
           .replace("/video/upload/", "/video/upload/so_1,f_jpg,q_auto/")
-          .replace(/\.(mp4|mov|webm|mkv|m4v)(\?.*)?$/i, ".jpg");
+          .replace(/\.(mp4|mov|webm|mkv|m4v|3gp|avi)(\?.*)?$/i, ".jpg");
       }
       return "";
     }
@@ -1579,21 +1585,24 @@
       if (!file) return;
       $("editorMsg").className = "msg";
       $("editorMsg").textContent = "";
+      $("uploadMsg").hidden = true;
+      $("uploadMsg").textContent = "";
       try {
         const res = await uploadToCloudinary(file, isThumb);
+        const secureUrl = normalizeMediaUrl(res.secure_url);
         if (isThumb) {
-          $("fThumbUrl").value = res.secure_url;
+          $("fThumbUrl").value = secureUrl;
         } else {
           const isVideo = res.resource_type === "video" || file.type.startsWith("video/");
           $("fMediaType").value = isVideo ? "video" : "image";
           if (!isVideo) $("fCategory").value = "photo";
-          $("fMediaUrl").value = res.secure_url;
+          $("fMediaUrl").value = secureUrl;
           $("fPublicId").value = res.public_id || "";
           $("fThumbUrl").value = isVideo
-            ? (autoVideoThumb(res.secure_url) || "")
-            : res.secure_url;
+            ? (autoVideoThumb(secureUrl) || "")
+            : secureUrl;
           if (!$("fTitle").value.trim()) {
-            $("fTitle").value = file.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ");
+            $("fTitle").value = file.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim().slice(0, 120);
           }
           if (!$("fTag").value.trim()) {
             $("fTag").value = isVideo ? "Video Edit" : "Photography";
@@ -1602,8 +1611,14 @@
         refreshCardPreview();
         toast("Uploaded to Cloudinary", "ok");
       } catch (err) {
+        $("uploadMsg").textContent = err.message;
+        $("uploadMsg").hidden = false;
         $("editorMsg").textContent = err.message;
         $("uploadProgressWrap").hidden = true;
+        toast(err.message, "err");
+      } finally {
+        $("mediaFile").value = "";
+        $("thumbFile").value = "";
       }
     }
 
@@ -1631,9 +1646,12 @@
       const category = $("fCategory").value;
       const mediaType = $("fMediaType").value;
       const tag = $("fTag").value.trim();
-      const orderNum = Math.max(0, Math.min(100000, parseInt($("fOrder").value || "1", 10) || 1));
-      const mediaUrl = $("fMediaUrl").value.trim();
-      const thumbUrl = $("fThumbUrl").value.trim();
+      const rawOrder = parseInt($("fOrder").value || "1", 10);
+      const orderNum = Number.isFinite(rawOrder) ? Math.max(0, Math.min(100000, rawOrder)) : 1;
+      const mediaUrl = normalizeMediaUrl($("fMediaUrl").value);
+      const thumbUrl = normalizeMediaUrl($("fThumbUrl").value);
+      $("fMediaUrl").value = mediaUrl;
+      $("fThumbUrl").value = thumbUrl;
       const lightboxTitle = $("fLightboxTitle").value.trim();
       const lightboxDesc = $("fLightboxDesc").value.trim();
       const alt = $("fAlt").value.trim();
@@ -1687,7 +1705,9 @@
         resetEditor();
         switchTab("library");
       } catch (err) {
-        msg.textContent = err.message || "Could not save project.";
+        const detail = (err && err.code ? err.code + ": " : "") + (err && err.message ? err.message : "Could not save project.");
+        msg.textContent = detail;
+        toast(detail, "err");
       } finally {
         $("saveWorkBtn").disabled = false;
         $("saveWorkBtn").textContent = id ? "Save Changes" : "Save to Portfolio";
